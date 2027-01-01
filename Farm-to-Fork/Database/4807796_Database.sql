@@ -1,0 +1,677 @@
+-- phpMyAdmin SQL Dump
+-- version 5.2.1
+-- https://www.phpmyadmin.net/
+--
+-- Host: fdb1028.awardspace.net
+-- Generation Time: Jan 01, 2027 at 05:57 AM
+-- Server version: 8.0.32
+-- PHP Version: 8.1.34
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `4807796_farm644`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cold_chain_logs`
+--
+
+CREATE TABLE `cold_chain_logs` (
+  `id` int NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `device_id` varchar(32) NOT NULL,
+  `carrier_id` varchar(32) NOT NULL,
+  `stage` varchar(40) NOT NULL,
+  `temp_c` decimal(5,2) NOT NULL,
+  `humidity_rh` decimal(5,1) NOT NULL,
+  `door_status` varchar(10) NOT NULL,
+  `lat` decimal(9,6) NOT NULL,
+  `lng` decimal(9,6) NOT NULL,
+  `alert_status` varchar(32) NOT NULL,
+  `prev_hash` varchar(64) NOT NULL,
+  `block_hash` varchar(64) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `cold_chain_logs`
+--
+
+INSERT INTO `cold_chain_logs` (`id`, `created_at`, `device_id`, `carrier_id`, `stage`, `temp_c`, `humidity_rh`, `door_status`, `lat`, `lng`, `alert_status`, `prev_hash`, `block_hash`) VALUES
+(1, '2026-12-09 08:31:31', 'M5STICK-S3-01', 'Carrier A', 'Farm Packhouse', 2.90, 92.1, 'CLOSED', 4.471800, 101.376700, 'OK', 'GENESIS', 'd2a081f37595f47abe69c24156080d9cd964faeda813b0fa207920843a983c27'),
+(2, '2026-12-09 08:31:33', 'M5STICK-S3-01', 'Carrier A', '3PL Truck Transit', 3.15, 91.4, 'CLOSED', 4.197700, 101.263100, 'OK', 'd2a081f37595f47abe69c24156080d9cd964faeda813b0fa207920843a983c27', 'b7a10252d8ad109741c385c8a89bdfc9f127ebb421a3f506f1d227b58cc3b970'),
+(3, '2026-12-09 08:31:35', 'M5STICK-S3-01', 'Carrier B', '3PL Truck Transit', 4.55, 88.2, 'CLOSED', 4.197700, 101.263100, 'EARLY_WARNING', 'b7a10252d8ad109741c385c8a89bdfc9f127ebb421a3f506f1d227b58cc3b970', 'd9e70ecfc602138950b467a5122f9cc019e60118de46106d3fe31727cea5425c'),
+(4, '2026-12-09 08:31:36', 'M5STICK-S3-01', 'Carrier B', 'Cross-Docking Hub', 6.80, 82.5, 'OPEN', 3.073800, 101.518300, 'HACCP_BREACH', 'd9e70ecfc602138950b467a5122f9cc019e60118de46106d3fe31727cea5425c', '1bf7b921f195fb7d55457e246576275ac642f3b7e892b0c8996abaddc1748b28'),
+(5, '2026-12-09 08:31:38', 'M5STICK-S3-01', 'Carrier B', 'Cross-Docking Hub', 2.20, 91.0, 'OPEN', 3.073800, 101.518300, 'TAMPER_ALERT', '1bf7b921f195fb7d55457e246576275ac642f3b7e892b0c8996abaddc1748b28', '7e6af78279f75dc1728b0f8dbc9aa35f0f88f7223db4a2f68c632b8d4768ca19');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `dim_fleet`
+--
+
+CREATE TABLE `dim_fleet` (
+  `fleet_id` varchar(10) NOT NULL,
+  `carrier_name` varchar(50) NOT NULL,
+  `truck_plate` varchar(20) NOT NULL,
+  `driver_name` varchar(60) NOT NULL,
+  `reefer_model` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `dim_fleet`
+--
+
+INSERT INTO `dim_fleet` (`fleet_id`, `carrier_name`, `truck_plate`, `driver_name`, `reefer_model`) VALUES
+('FLT-01', 'Carrier A (ColdLine)', 'VKA 4821', 'Ahmad Faizal', 'ThermoKing V-300'),
+('FLT-02', 'Carrier B (RapidTrans)', 'WXY 9012', 'Lim Wei Jie', 'Carrier Supra 550'),
+('FLT-03', 'Carrier C (HighlandExpress)', 'VBM 3319', 'Suresh Kumar', 'ThermoKing V-500'),
+('FLT-04', 'Carrier A (ColdLine)', 'JRT 7740', 'Nurul Huda', 'ThermoKing V-300'),
+('FLT-05', 'Carrier B (RapidTrans)', 'PND 6105', 'Tan Kah Wai', 'Carrier Supra 550');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `dim_haccp_rule`
+--
+
+CREATE TABLE `dim_haccp_rule` (
+  `rule_id` varchar(10) NOT NULL,
+  `alert_status` varchar(25) NOT NULL,
+  `fefo_action` varchar(50) NOT NULL,
+  `severity` varchar(15) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `dim_haccp_rule`
+--
+
+INSERT INTO `dim_haccp_rule` (`rule_id`, `alert_status`, `fefo_action`, `severity`) VALUES
+('RUL-01', 'OK', 'Grade-A Retail Dispatch', 'LOW'),
+('RUL-02', 'EARLY_WARNING', 'FEFO Local Route', 'MEDIUM'),
+('RUL-03', 'HACCP_BREACH', 'Cargo Hold & 3PL SLA Claim', 'HIGH'),
+('RUL-04', 'TAMPER_ALERT', 'Tamper Investigation', 'CRITICAL');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `dim_personnel`
+--
+
+CREATE TABLE `dim_personnel` (
+  `staff_id` varchar(24) NOT NULL,
+  `full_name` varchar(64) NOT NULL,
+  `role_title` varchar(48) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `dim_personnel`
+--
+
+INSERT INTO `dim_personnel` (`staff_id`, `full_name`, `role_title`) VALUES
+('AUD-001', 'Retail Dock Auditor', 'Receiving Auditor'),
+('LOG-001', 'Logistics Lead Demo', 'Cold-Chain Coordinator'),
+('LOG-003', '3PL Lead', 'Fleet Compliance Officer'),
+('MGR-001', 'Nurul Atikah', 'Cold-Chain Operations Manager'),
+('MGR-002', 'QA Supervisor Demo', 'Quality Assurance Manager'),
+('QA-002', 'QA Auditor', 'Receiving Quality Assurance');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `dim_shipment`
+--
+
+CREATE TABLE `dim_shipment` (
+  `shipment_id` varchar(15) NOT NULL,
+  `fleet_id` varchar(10) NOT NULL,
+  `produce_type` varchar(60) NOT NULL,
+  `cargo_value_rm` decimal(10,2) NOT NULL,
+  `origin_hub` varchar(60) NOT NULL,
+  `destination_hub` varchar(60) NOT NULL,
+  `do_number` varchar(32) DEFAULT NULL,
+  `po_number` varchar(32) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `dim_shipment`
+--
+
+INSERT INTO `dim_shipment` (`shipment_id`, `fleet_id`, `produce_type`, `cargo_value_rm`, `origin_hub`, `destination_hub`, `do_number`, `po_number`) VALUES
+('SHP-001', 'FLT-01', 'Highland Strawberries & Lettuce', 175000.00, 'Cameron Highlands', 'Klang Valley DC1', 'DO-CH-2026-001', 'PO-KV-8801'),
+('SHP-002', 'FLT-02', 'Organic Tomatoes & Baby Spinach', 150000.00, 'Cameron Highlands', 'Klang Valley DC2', 'DO-CH-2026-002', 'PO-KV-8802'),
+('SHP-003', 'FLT-03', 'Japanese Cucumber & Capsicums', 120000.00, 'Cameron Highlands', 'Shah Alam Retail Hub', 'DO-CH-2026-003', 'PO-KV-8803'),
+('SHP-004', 'FLT-04', 'Cameron Sweet Corn & Broccoli', 140000.00, 'Cameron Highlands', 'Subang Jaya Cold DC', 'DO-CH-2026-004', 'PO-KV-8841'),
+('SHP-005', 'FLT-01', 'Premium Butterhead Lettuce', 95000.00, 'Cameron Highlands', 'Puchong Wholesale Mart', 'DO-CH-2026-005', 'PO-KV-8805'),
+('SHP-006', 'FLT-05', 'Highland Cherry Tomatoes', 110000.00, 'Cameron Highlands', 'Petaling Jaya Hypermarket', 'DO-CH-2026-006', 'PO-KV-8806');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `dim_stage_baseline`
+--
+
+CREATE TABLE `dim_stage_baseline` (
+  `stage_id` varchar(10) NOT NULL,
+  `stage_name` varchar(64) NOT NULL,
+  `baseline_mean` decimal(5,2) NOT NULL,
+  `baseline_std` decimal(5,3) NOT NULL DEFAULT '0.250'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `dim_stage_baseline`
+--
+
+INSERT INTO `dim_stage_baseline` (`stage_id`, `stage_name`, `baseline_mean`, `baseline_std`) VALUES
+('STG-01', 'Farm Pre-Cooling Room', 2.44, 0.250),
+('STG-02', '3PL Linehaul Transit', 2.64, 0.250),
+('STG-03', 'Consolidation Cold Hub', 2.81, 0.250),
+('STG-04', 'Retail Receiving DC', 2.95, 0.250);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `dim_supply_stage`
+--
+
+CREATE TABLE `dim_supply_stage` (
+  `stage_id` varchar(10) NOT NULL,
+  `stage_order` int NOT NULL,
+  `stage_name` varchar(60) NOT NULL,
+  `location_zone` varchar(60) NOT NULL,
+  `lat` decimal(9,6) NOT NULL,
+  `lng` decimal(9,6) NOT NULL,
+  `target_temp_max` decimal(4,2) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `dim_supply_stage`
+--
+
+INSERT INTO `dim_supply_stage` (`stage_id`, `stage_order`, `stage_name`, `location_zone`, `lat`, `lng`, `target_temp_max`) VALUES
+('STG-01', 1, 'Farm Pre-Cooling Room', 'Cameron Highlands', 4.471800, 101.376700, 4.00),
+('STG-02', 2, 'Refrigerated Linehaul Transit', 'Simpang Pulai - KL Highway', 3.916700, 101.316700, 4.00),
+('STG-03', 3, 'Regional Consolidation Hub', 'Selayang Cold Hub', 3.224800, 101.660600, 4.00),
+('STG-04', 4, 'Retail Receiving Dock', 'Klang Valley Supermarket DC', 3.139000, 101.686900, 4.00);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `fact_chain_telemetry`
+--
+
+CREATE TABLE `fact_chain_telemetry` (
+  `block_id` int NOT NULL,
+  `shipment_id` varchar(15) NOT NULL,
+  `stage_id` varchar(10) NOT NULL,
+  `fleet_id` varchar(10) NOT NULL,
+  `rule_id` varchar(10) NOT NULL,
+  `device_id` varchar(25) NOT NULL,
+  `recorded_at` datetime NOT NULL,
+  `temp_c` decimal(5,2) NOT NULL,
+  `humidity_rh` decimal(5,2) NOT NULL,
+  `door_status` varchar(10) NOT NULL,
+  `prev_hash` char(64) NOT NULL,
+  `block_hash` char(64) NOT NULL,
+  `prior_mean_c` decimal(5,2) DEFAULT NULL,
+  `prior_std_c` decimal(5,3) DEFAULT NULL,
+  `baseline_source` varchar(16) DEFAULT NULL,
+  `z_score` decimal(6,2) DEFAULT NULL,
+  `z_flag` varchar(16) DEFAULT 'NORMAL',
+  `delta_t_c` decimal(5,2) DEFAULT NULL,
+  `thermal_velocity_c_min` decimal(7,4) DEFAULT NULL,
+  `delta_rh` decimal(5,2) DEFAULT NULL,
+  `door_physics_flag` varchar(20) DEFAULT 'NORMAL',
+  `instant_q10_life_hrs` decimal(6,1) DEFAULT NULL,
+  `enhanced_alert_status` varchar(24) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `fact_chain_telemetry`
+--
+
+INSERT INTO `fact_chain_telemetry` (`block_id`, `shipment_id`, `stage_id`, `fleet_id`, `rule_id`, `device_id`, `recorded_at`, `temp_c`, `humidity_rh`, `door_status`, `prev_hash`, `block_hash`, `prior_mean_c`, `prior_std_c`, `baseline_source`, `z_score`, `z_flag`, `delta_t_c`, `thermal_velocity_c_min`, `delta_rh`, `door_physics_flag`, `instant_q10_life_hrs`, `enhanced_alert_status`) VALUES
+(1, 'SHP-001', 'STG-01', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:48:53', 2.32, 92.10, 'CLOSED', '0000000000000000000000000000000000000000000000000000000000000000', 'b504d412a36cef07d497291da6955ba17139caf0b056d503b5cbbf736c671cf8', 2.44, 0.250, 'STAGE_SEED', 0.48, 'NORMAL', NULL, NULL, NULL, 'NORMAL', 160.7, 'OK'),
+(2, 'SHP-002', 'STG-01', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:48:59', 2.42, 91.90, 'CLOSED', '0000000000000000000000000000000000000000000000000000000000000000', '9e53e4a8be9fbdd0164501dd73f6aab16dae2ffe42e5cf2954ad1a7d1f689243', 2.44, 0.250, 'STAGE_SEED', 0.08, 'NORMAL', NULL, NULL, NULL, 'NORMAL', 158.5, 'OK'),
+(3, 'SHP-003', 'STG-01', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:49:03', 2.51, 92.40, 'CLOSED', '0000000000000000000000000000000000000000000000000000000000000000', 'b548ee4fc4ea0ba214b4cb1cf197be0b51b196624cb5c8f2aa50e2bfa960350d', 2.44, 0.250, 'STAGE_SEED', 0.28, 'NORMAL', NULL, NULL, NULL, 'NORMAL', 156.5, 'OK'),
+(4, 'SHP-004', 'STG-01', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:49:07', 2.23, 92.10, 'CLOSED', '0000000000000000000000000000000000000000000000000000000000000000', 'a00fcc60b2d6c64b6d1d40bf053739c40890a4cdb0bb74dab9c5766aa46c88ff', 2.44, 0.250, 'STAGE_SEED', 0.84, 'NORMAL', NULL, NULL, NULL, 'NORMAL', 162.7, 'OK'),
+(5, 'SHP-005', 'STG-01', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:49:13', 2.54, 91.70, 'CLOSED', '0000000000000000000000000000000000000000000000000000000000000000', 'bccbf0cdb170b451ba7c77d1224ea2fdc42ae7f418a25f719a3394d230bc246c', 2.44, 0.250, 'STAGE_SEED', 0.40, 'NORMAL', NULL, NULL, NULL, 'NORMAL', 155.9, 'OK'),
+(6, 'SHP-006', 'STG-01', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:49:18', 2.37, 92.30, 'CLOSED', '0000000000000000000000000000000000000000000000000000000000000000', 'b03602871b72be8efde81717531b8fa38d5dacce482e17ba2b428b843dbca23e', 2.44, 0.250, 'STAGE_SEED', 0.28, 'NORMAL', NULL, NULL, NULL, 'NORMAL', 159.6, 'OK'),
+(7, 'SHP-001', 'STG-01', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:49:23', 2.41, 92.30, 'CLOSED', 'b504d412a36cef07d497291da6955ba17139caf0b056d503b5cbbf736c671cf8', '1cf7cb9d2ba8381f627cb2949d41b2879846ed8f624c83de657bfd9031322a72', 2.44, 0.250, 'STAGE_SEED', 0.12, 'NORMAL', 0.09, 0.1800, 0.20, 'NORMAL', 158.7, 'OK'),
+(8, 'SHP-002', 'STG-01', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:49:27', 2.45, 92.20, 'CLOSED', '9e53e4a8be9fbdd0164501dd73f6aab16dae2ffe42e5cf2954ad1a7d1f689243', '80e9b5bade67f39c67183cb5a96d0294122e19f80fbf332abaec5a9b88d52b34', 2.44, 0.250, 'STAGE_SEED', 0.04, 'NORMAL', 0.03, 0.0643, 0.30, 'NORMAL', 157.8, 'OK'),
+(9, 'SHP-003', 'STG-01', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:49:31', 2.55, 92.20, 'CLOSED', 'b548ee4fc4ea0ba214b4cb1cf197be0b51b196624cb5c8f2aa50e2bfa960350d', 'b1b60f1d68d34d8ff2e62367de945dd74d2a6a74ba4be0f6bb7afe5a381e35e9', 2.44, 0.250, 'STAGE_SEED', 0.44, 'NORMAL', 0.04, 0.0857, -0.20, 'NORMAL', 155.7, 'OK'),
+(10, 'SHP-004', 'STG-01', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:49:37', 2.53, 91.50, 'CLOSED', 'a00fcc60b2d6c64b6d1d40bf053739c40890a4cdb0bb74dab9c5766aa46c88ff', 'cb5f38b144b33ed075268839dd04cbb0606519028b59cf4e9ee00fc6bc3a402f', 2.44, 0.250, 'STAGE_SEED', 0.36, 'NORMAL', 0.30, 0.6000, -0.60, 'NORMAL', 156.1, 'OK'),
+(11, 'SHP-005', 'STG-01', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:49:42', 2.62, 91.60, 'CLOSED', 'bccbf0cdb170b451ba7c77d1224ea2fdc42ae7f418a25f719a3394d230bc246c', '6fe669d9b271573fcf86caf50147d80246adb3c8517c82000eac7578eb785e96', 2.44, 0.250, 'STAGE_SEED', 0.72, 'NORMAL', 0.08, 0.1655, -0.10, 'NORMAL', 154.2, 'OK'),
+(12, 'SHP-006', 'STG-01', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:49:45', 2.20, 92.20, 'CLOSED', 'b03602871b72be8efde81717531b8fa38d5dacce482e17ba2b428b843dbca23e', '9915aa1323397148be94fa2e171677525c46c3f44beee5240ec902f28ec4d34f', 2.44, 0.250, 'STAGE_SEED', 0.96, 'NORMAL', -0.17, -0.3778, -0.10, 'NORMAL', 163.4, 'OK'),
+(13, 'SHP-001', 'STG-01', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:49:50', 2.44, 91.70, 'CLOSED', '1cf7cb9d2ba8381f627cb2949d41b2879846ed8f624c83de657bfd9031322a72', '6b65534d68ff45162130aea0d85bb3f6428417804131c87b324f1896984adcba', 2.44, 0.250, 'STAGE_SEED', 0.00, 'NORMAL', 0.03, 0.0667, -0.60, 'NORMAL', 158.1, 'OK'),
+(14, 'SHP-002', 'STG-01', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:49:53', 2.41, 91.80, 'CLOSED', '80e9b5bade67f39c67183cb5a96d0294122e19f80fbf332abaec5a9b88d52b34', '355edd8bca8a0dd23b469c70412f73a9f0abcebd360cb07b9004bd3a11d0ba21', 2.44, 0.250, 'STAGE_SEED', 0.12, 'NORMAL', -0.04, -0.0923, -0.40, 'NORMAL', 158.7, 'OK'),
+(15, 'SHP-003', 'STG-01', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:02', 2.61, 92.10, 'CLOSED', 'b1b60f1d68d34d8ff2e62367de945dd74d2a6a74ba4be0f6bb7afe5a381e35e9', '2f0f3400833f934844449709df3b39adbf1303a799799bbf044a13847d05eb59', 2.44, 0.250, 'STAGE_SEED', 0.68, 'NORMAL', 0.06, 0.1161, -0.10, 'NORMAL', 154.4, 'OK'),
+(16, 'SHP-004', 'STG-01', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:06', 2.27, 92.70, 'CLOSED', 'cb5f38b144b33ed075268839dd04cbb0606519028b59cf4e9ee00fc6bc3a402f', '39b7ca9d13a706160c922bb38388e0dfe0538ce3973e65fbe75204a47b21f794', 2.44, 0.250, 'STAGE_SEED', 0.68, 'NORMAL', -0.26, -0.5379, 1.20, 'NORMAL', 161.8, 'OK'),
+(17, 'SHP-005', 'STG-01', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:10', 2.27, 92.30, 'CLOSED', '6fe669d9b271573fcf86caf50147d80246adb3c8517c82000eac7578eb785e96', '27e25cde3ce36446ec5297feea13a0526b002431608a5ced0247a6e017cd4e02', 2.44, 0.250, 'STAGE_SEED', 0.68, 'NORMAL', -0.35, -0.7500, 0.70, 'NORMAL', 161.8, 'OK'),
+(18, 'SHP-006', 'STG-01', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:14', 2.29, 92.50, 'CLOSED', '9915aa1323397148be94fa2e171677525c46c3f44beee5240ec902f28ec4d34f', 'c33134ac9e94c13688d7a1baeee10356db30f244d82d3c1b62d6057d6a887fc6', 2.44, 0.250, 'STAGE_SEED', 0.60, 'NORMAL', 0.09, 0.1862, 0.30, 'NORMAL', 161.4, 'OK'),
+(19, 'SHP-001', 'STG-01', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:19', 2.41, 92.50, 'CLOSED', '6b65534d68ff45162130aea0d85bb3f6428417804131c87b324f1896984adcba', '09eb673c2799fc59c3bb0444eab8a9e00cd2250a00534d5e2c1c49c5c0be3b75', 2.44, 0.250, 'STAGE_SEED', 0.12, 'NORMAL', -0.03, -0.0621, 0.80, 'NORMAL', 158.7, 'OK'),
+(20, 'SHP-002', 'STG-01', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:23', 2.31, 92.40, 'CLOSED', '355edd8bca8a0dd23b469c70412f73a9f0abcebd360cb07b9004bd3a11d0ba21', '5d0989a821e58a92bd3cf395be655f014934cbb24650107c373c6a3454e08e91', 2.44, 0.250, 'STAGE_SEED', 0.52, 'NORMAL', -0.10, -0.2000, 0.60, 'NORMAL', 160.9, 'OK'),
+(21, 'SHP-003', 'STG-01', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:26', 2.51, 91.70, 'CLOSED', '2f0f3400833f934844449709df3b39adbf1303a799799bbf044a13847d05eb59', 'a644ce05bc7b39b45c03402725a7b098b6b27fd652d885a51cac92205e2e0b44', 2.44, 0.250, 'STAGE_SEED', 0.28, 'NORMAL', -0.10, -0.2500, -0.40, 'NORMAL', 156.5, 'OK'),
+(22, 'SHP-004', 'STG-01', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:30', 2.36, 92.10, 'CLOSED', '39b7ca9d13a706160c922bb38388e0dfe0538ce3973e65fbe75204a47b21f794', '580d31913a6cf24016c304ef4463ccff2a67f9587c767069d6536666d1a2b9e8', 2.44, 0.250, 'STAGE_SEED', 0.32, 'NORMAL', 0.09, 0.2250, -0.60, 'NORMAL', 159.8, 'OK'),
+(23, 'SHP-005', 'STG-01', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:34', 2.63, 91.40, 'CLOSED', '27e25cde3ce36446ec5297feea13a0526b002431608a5ced0247a6e017cd4e02', '933e3f2a5c7ce1ec35dcc69bd5081929c8f747cf3c3d8d89a2c039b78c8f18f2', 2.44, 0.250, 'STAGE_SEED', 0.76, 'NORMAL', 0.36, 0.9000, -0.90, 'NORMAL', 153.9, 'OK'),
+(24, 'SHP-006', 'STG-01', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:38', 2.40, 92.00, 'CLOSED', 'c33134ac9e94c13688d7a1baeee10356db30f244d82d3c1b62d6057d6a887fc6', 'b2c76a8ded3f5585431511a678b20ed07788f6d7e7eebbf450bcdb0b27e793ac', 2.44, 0.250, 'STAGE_SEED', 0.16, 'NORMAL', 0.11, 0.2750, -0.50, 'NORMAL', 158.9, 'OK'),
+(25, 'SHP-001', 'STG-01', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:42', 2.27, 92.30, 'CLOSED', '09eb673c2799fc59c3bb0444eab8a9e00cd2250a00534d5e2c1c49c5c0be3b75', '24421d884bc2bc9097aaeb785f1c3b517076ecea7c0bad670e09bbcc356784a4', 2.44, 0.250, 'STAGE_SEED', 0.68, 'NORMAL', -0.14, -0.3652, -0.20, 'NORMAL', 161.8, 'OK'),
+(26, 'SHP-002', 'STG-01', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:47', 2.36, 92.00, 'CLOSED', '5d0989a821e58a92bd3cf395be655f014934cbb24650107c373c6a3454e08e91', 'fa8d00bac71c43a6977ddb6edd68de3dad608a3d62f365a4ffe592c7c7cdc53a', 2.44, 0.250, 'STAGE_SEED', 0.32, 'NORMAL', 0.05, 0.1250, -0.40, 'NORMAL', 159.8, 'OK'),
+(27, 'SHP-003', 'STG-01', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:51', 2.49, 92.20, 'CLOSED', 'a644ce05bc7b39b45c03402725a7b098b6b27fd652d885a51cac92205e2e0b44', '4681ae70d85b496a5c79176e18f0392a12ca347d29b0d64b3a7cc32123972566', 2.44, 0.250, 'STAGE_SEED', 0.20, 'NORMAL', -0.02, -0.0480, 0.50, 'NORMAL', 157.0, 'OK'),
+(28, 'SHP-004', 'STG-01', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:55', 2.65, 91.90, 'CLOSED', '580d31913a6cf24016c304ef4463ccff2a67f9587c767069d6536666d1a2b9e8', 'c619cc29a47663c78f48a3dc128f3bc73b425d11571cdc5b910ff6022b5e2713', 2.44, 0.250, 'STAGE_SEED', 0.84, 'NORMAL', 0.29, 0.6960, -0.20, 'NORMAL', 153.5, 'OK'),
+(29, 'SHP-005', 'STG-01', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:50:59', 2.64, 91.40, 'CLOSED', '933e3f2a5c7ce1ec35dcc69bd5081929c8f747cf3c3d8d89a2c039b78c8f18f2', '498a30a5dd8b5a10cf2517acf115aed3812c60b4136a4f560f40fba51498d82c', 2.44, 0.250, 'STAGE_SEED', 0.80, 'NORMAL', 0.01, 0.0240, 0.00, 'NORMAL', 153.7, 'OK'),
+(30, 'SHP-006', 'STG-01', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:51:04', 2.52, 91.90, 'CLOSED', 'b2c76a8ded3f5585431511a678b20ed07788f6d7e7eebbf450bcdb0b27e793ac', 'dc60669655aead80e1b440bb505f8bdf275b41f058bf4e7ef7fd15c27215e9b0', 2.44, 0.250, 'STAGE_SEED', 0.32, 'NORMAL', 0.12, 0.2769, -0.10, 'NORMAL', 156.3, 'OK'),
+(31, 'SHP-001', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:51:08', 2.70, 91.70, 'CLOSED', '24421d884bc2bc9097aaeb785f1c3b517076ecea7c0bad670e09bbcc356784a4', '905b17bceb74fd964e98ca21eea475dadf4a9d9acd39d9f7bf261407db8424bc', 2.37, 0.250, 'ROLLING_LIVE', 1.32, 'NORMAL', 0.43, 0.9923, -0.60, 'NORMAL', 152.5, 'OK'),
+(32, 'SHP-002', 'STG-02', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:51:15', 2.63, 92.00, 'CLOSED', 'fa8d00bac71c43a6977ddb6edd68de3dad608a3d62f365a4ffe592c7c7cdc53a', 'd6c524ece7c6497c508c808f11ed317d301c6ae8080e307c0f715332afe542f2', 2.39, 0.250, 'ROLLING_LIVE', 0.96, 'NORMAL', 0.27, 0.5786, 0.00, 'NORMAL', 153.9, 'OK'),
+(33, 'SHP-003', 'STG-02', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:51:19', 2.82, 91.20, 'CLOSED', '4681ae70d85b496a5c79176e18f0392a12ca347d29b0d64b3a7cc32123972566', '053c656126d58e43a4c9148b1c523051d9dbb8487ea82a20c133f9d414761d7e', 2.53, 0.250, 'ROLLING_LIVE', 1.16, 'NORMAL', 0.33, 0.7071, -1.00, 'NORMAL', 149.9, 'OK'),
+(34, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:51:24', 2.43, 91.70, 'CLOSED', 'c619cc29a47663c78f48a3dc128f3bc73b425d11571cdc5b910ff6022b5e2713', '041447edd40c9f8ed3b4a203e2469c198689c719bc50c36d080d9856b37cbc7a', 2.41, 0.250, 'ROLLING_LIVE', 0.08, 'NORMAL', -0.22, -0.4552, -0.20, 'NORMAL', 158.3, 'OK'),
+(35, 'SHP-005', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:51:28', 2.73, 91.30, 'CLOSED', '498a30a5dd8b5a10cf2517acf115aed3812c60b4136a4f560f40fba51498d82c', 'f1ff947d9ced9f6bf724b9d96a3afac450e98867cfa8361619397e44411d22b7', 2.54, 0.250, 'ROLLING_LIVE', 0.76, 'NORMAL', 0.09, 0.1862, -0.10, 'NORMAL', 151.8, 'OK'),
+(36, 'SHP-006', 'STG-02', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:51:31', 2.64, 92.20, 'CLOSED', 'dc60669655aead80e1b440bb505f8bdf275b41f058bf4e7ef7fd15c27215e9b0', 'dfabcedc935e6be65eeaa967c05fb283a8a8a33ce940f43903cfbbcee588ecc8', 2.36, 0.250, 'ROLLING_LIVE', 1.12, 'NORMAL', 0.12, 0.2667, 0.30, 'NORMAL', 153.7, 'OK'),
+(37, 'SHP-001', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:51:35', 2.61, 92.00, 'CLOSED', '905b17bceb74fd964e98ca21eea475dadf4a9d9acd39d9f7bf261407db8424bc', 'de44724f12c40cd4cb78cd477fd3c1a93d300b0565358d1b67697eb4bdfa2a6c', 2.43, 0.250, 'ROLLING_LIVE', 0.72, 'NORMAL', -0.09, -0.2000, 0.30, 'NORMAL', 154.4, 'OK'),
+(38, 'SHP-002', 'STG-02', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:51:43', 2.57, 91.80, 'CLOSED', 'd6c524ece7c6497c508c808f11ed317d301c6ae8080e307c0f715332afe542f2', 'ae16fb18a57780236dd4c007550872a8d137c056df1e91276d4e5849d39a1818', 2.43, 0.250, 'ROLLING_LIVE', 0.56, 'NORMAL', -0.06, -0.1286, -0.20, 'NORMAL', 155.2, 'OK'),
+(39, 'SHP-003', 'STG-02', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:51:46', 2.82, 91.20, 'CLOSED', '053c656126d58e43a4c9148b1c523051d9dbb8487ea82a20c133f9d414761d7e', '204875b866a9da8e84ef4eeb0d15ff6a8152fbbc4fc870ed84083b43f4aa6886', 2.58, 0.250, 'ROLLING_LIVE', 0.96, 'NORMAL', 0.00, 0.0000, 0.00, 'NORMAL', 149.9, 'OK'),
+(40, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:51:51', 2.53, 91.70, 'CLOSED', '041447edd40c9f8ed3b4a203e2469c198689c719bc50c36d080d9856b37cbc7a', 'f7af840e4b05d8f4e00a9891b53177dbac33c4497ec4365687b0218c83e91b1c', 2.41, 0.250, 'ROLLING_LIVE', 0.48, 'NORMAL', 0.10, 0.2222, 0.00, 'NORMAL', 156.1, 'OK'),
+(41, 'SHP-005', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:51:55', 2.68, 91.80, 'CLOSED', 'f1ff947d9ced9f6bf724b9d96a3afac450e98867cfa8361619397e44411d22b7', '406f0ecc3dbe32b00910128aad5b7bf592c06f78b5587ad89e45415cd4b1f016', 2.57, 0.250, 'ROLLING_LIVE', 0.44, 'NORMAL', -0.05, -0.1111, 0.50, 'NORMAL', 152.9, 'OK'),
+(42, 'SHP-006', 'STG-02', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:52:01', 2.53, 92.40, 'CLOSED', 'dfabcedc935e6be65eeaa967c05fb283a8a8a33ce940f43903cfbbcee588ecc8', 'ec3c11e1efdfa4f31c862256c2a0f0360e88779c28be3806228a80ab0ef842e2', 2.40, 0.250, 'ROLLING_LIVE', 0.52, 'NORMAL', -0.11, -0.2200, 0.20, 'NORMAL', 156.1, 'OK'),
+(43, 'SHP-001', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:52:04', 2.48, 92.60, 'CLOSED', 'de44724f12c40cd4cb78cd477fd3c1a93d300b0565358d1b67697eb4bdfa2a6c', '850c53fa3a0899f9de753157ab23095fe0d2f58775168239a5c400446d2f8951', 2.45, 0.250, 'ROLLING_LIVE', 0.12, 'NORMAL', -0.13, -0.2690, 0.60, 'NORMAL', 157.2, 'OK'),
+(44, 'SHP-002', 'STG-02', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:52:10', 2.69, 91.70, 'CLOSED', 'ae16fb18a57780236dd4c007550872a8d137c056df1e91276d4e5849d39a1818', '9a37a45dabc774935461ed1abd640b9de9c7937f81cdd7120ba442109e535a7c', 2.45, 0.250, 'ROLLING_LIVE', 0.96, 'NORMAL', 0.12, 0.2667, -0.10, 'NORMAL', 152.7, 'OK'),
+(45, 'SHP-003', 'STG-02', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:52:14', 2.75, 91.20, 'CLOSED', '204875b866a9da8e84ef4eeb0d15ff6a8152fbbc4fc870ed84083b43f4aa6886', '94668e307034df01ce7f3ff64caf86374b1865b9092fd43e6142c48c0a3e5741', 2.62, 0.250, 'ROLLING_LIVE', 0.52, 'NORMAL', -0.07, -0.1500, 0.00, 'NORMAL', 151.4, 'OK'),
+(46, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:52:18', 2.61, 91.90, 'CLOSED', 'f7af840e4b05d8f4e00a9891b53177dbac33c4497ec4365687b0218c83e91b1c', '6ef443df80f45a5aaf0237efd3d330d2e76b3be21cd7e176982be3d6ac26de70', 2.43, 0.250, 'ROLLING_LIVE', 0.72, 'NORMAL', 0.08, 0.1778, 0.20, 'NORMAL', 154.4, 'OK'),
+(47, 'SHP-005', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:52:23', 2.79, 91.10, 'CLOSED', '406f0ecc3dbe32b00910128aad5b7bf592c06f78b5587ad89e45415cd4b1f016', '81385886b2dc09af464a7512e4d2e4d6ce4340416f89baecdde2fe418dd185fd', 2.59, 0.250, 'ROLLING_LIVE', 0.80, 'NORMAL', 0.11, 0.2357, -0.70, 'NORMAL', 150.6, 'OK'),
+(48, 'SHP-006', 'STG-02', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:52:49', 2.45, 92.00, 'CLOSED', 'ec3c11e1efdfa4f31c862256c2a0f0360e88779c28be3806228a80ab0ef842e2', '1048cad9f083150cd471ccff3e472b32ff96bf1e8f04eef460f3b26a7fa3b3b7', 2.42, 0.250, 'ROLLING_LIVE', 0.12, 'NORMAL', -0.08, -0.1000, -0.40, 'NORMAL', 157.8, 'OK'),
+(49, 'SHP-001', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:52:53', 2.67, 92.20, 'CLOSED', '850c53fa3a0899f9de753157ab23095fe0d2f58775168239a5c400446d2f8951', '0c275d96a94eedcdfe43dfce6d799839378e122ef5a719a15ca52af90273b2c6', 2.46, 0.250, 'ROLLING_LIVE', 0.84, 'NORMAL', 0.19, 0.2327, -0.40, 'NORMAL', 153.1, 'OK'),
+(50, 'SHP-002', 'STG-02', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:52:57', 2.64, 92.10, 'CLOSED', '9a37a45dabc774935461ed1abd640b9de9c7937f81cdd7120ba442109e535a7c', '0dfda36388aaa9d69736798e705d7cfee1c0da4b15f2313bae2648abbeaa157a', 2.48, 0.250, 'ROLLING_LIVE', 0.64, 'NORMAL', -0.05, -0.0638, 0.40, 'NORMAL', 153.7, 'OK'),
+(51, 'SHP-003', 'STG-02', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:01', 2.90, 91.50, 'CLOSED', '94668e307034df01ce7f3ff64caf86374b1865b9092fd43e6142c48c0a3e5741', '04356be2284ca9840a0bb97f5613e18f3398109d81f619e14dd479a71be48fea', 2.63, 0.250, 'ROLLING_LIVE', 1.08, 'NORMAL', 0.15, 0.1915, 0.30, 'NORMAL', 148.3, 'OK'),
+(52, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:05', 2.60, 91.90, 'CLOSED', '6ef443df80f45a5aaf0237efd3d330d2e76b3be21cd7e176982be3d6ac26de70', '23c460984be40b4cd278f88b3e8bfa0b9b5911525ccd67db5415b9619ab30a64', 2.45, 0.250, 'ROLLING_LIVE', 0.60, 'NORMAL', -0.01, -0.0128, 0.00, 'NORMAL', 154.6, 'OK'),
+(53, 'SHP-005', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:08', 2.74, 91.20, 'CLOSED', '81385886b2dc09af464a7512e4d2e4d6ce4340416f89baecdde2fe418dd185fd', 'e9089d99201e62cb603893cb316fddc7aaeefaa2ad4914fdd7193ec22cb584bb', 2.61, 0.250, 'ROLLING_LIVE', 0.52, 'NORMAL', -0.05, -0.0667, 0.10, 'NORMAL', 151.6, 'OK'),
+(54, 'SHP-006', 'STG-02', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:11', 2.72, 91.60, 'CLOSED', '1048cad9f083150cd471ccff3e472b32ff96bf1e8f04eef460f3b26a7fa3b3b7', 'a81020ed5102bdb58f090c0b9da5b45a3b5e769ee8d50bd6cdca1ef393a372a7', 2.43, 0.250, 'ROLLING_LIVE', 1.16, 'NORMAL', 0.27, 0.7364, -0.40, 'NORMAL', 152.0, 'OK'),
+(55, 'SHP-001', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:16', 2.28, 92.80, 'CLOSED', '0c275d96a94eedcdfe43dfce6d799839378e122ef5a719a15ca52af90273b2c6', '858406db3ef576fd5bfb2d7a59d086e310f644869af16151adcee80e2a7c5f2d', 2.48, 0.250, 'ROLLING_LIVE', 0.80, 'NORMAL', -0.39, -1.0174, 0.60, 'NORMAL', 161.6, 'OK'),
+(56, 'SHP-002', 'STG-02', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:20', 2.72, 91.40, 'CLOSED', '0dfda36388aaa9d69736798e705d7cfee1c0da4b15f2313bae2648abbeaa157a', '1ff49786627b3a5942721b35eb3babd4cc5c046c7060f5974eba32f836a9f7cc', 2.50, 0.250, 'ROLLING_LIVE', 0.88, 'NORMAL', 0.08, 0.2087, -0.70, 'NORMAL', 152.0, 'OK'),
+(57, 'SHP-003', 'STG-02', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:24', 2.65, 92.20, 'CLOSED', '04356be2284ca9840a0bb97f5613e18f3398109d81f619e14dd479a71be48fea', '554fff1793c445efa786424ee7a2d853c3191daffcbb9e3eb13ddea84a5d2f2e', 2.66, 0.250, 'ROLLING_LIVE', 0.04, 'NORMAL', -0.25, -0.6522, 0.70, 'NORMAL', 153.5, 'OK'),
+(58, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:28', 2.59, 92.20, 'CLOSED', '23c460984be40b4cd278f88b3e8bfa0b9b5911525ccd67db5415b9619ab30a64', '2f95496b66eacd8a532cb0b18aceeecab5aee108714b14c10f1c3e74996d464d', 2.47, 0.250, 'ROLLING_LIVE', 0.48, 'NORMAL', -0.01, -0.0261, 0.30, 'NORMAL', 154.8, 'OK'),
+(59, 'SHP-005', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:32', 2.71, 91.80, 'CLOSED', 'e9089d99201e62cb603893cb316fddc7aaeefaa2ad4914fdd7193ec22cb584bb', 'd5b2afc13a9e180c9be7c7807c9d65d9e991a22b57e81f771b10c92596819629', 2.63, 0.250, 'ROLLING_LIVE', 0.32, 'NORMAL', -0.03, -0.0750, 0.60, 'NORMAL', 152.3, 'OK'),
+(60, 'SHP-006', 'STG-02', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:37', 2.71, 91.30, 'CLOSED', 'a81020ed5102bdb58f090c0b9da5b45a3b5e769ee8d50bd6cdca1ef393a372a7', 'f773b9ade6100ff385d21b365460d4365619b4764e3b3291ada9205158887856', 2.46, 0.250, 'ROLLING_LIVE', 1.00, 'NORMAL', -0.01, -0.0231, -0.30, 'NORMAL', 152.3, 'OK'),
+(61, 'SHP-001', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:44', 2.55, 92.20, 'CLOSED', '858406db3ef576fd5bfb2d7a59d086e310f644869af16151adcee80e2a7c5f2d', 'ca990407dc2c512326fd5d5424c0e07d2ed123af84832abf571b276b6ca654e3', 2.46, 0.250, 'ROLLING_LIVE', 0.36, 'NORMAL', 0.27, 0.5786, -0.60, 'NORMAL', 155.7, 'OK'),
+(62, 'SHP-002', 'STG-02', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:48', 2.50, 92.10, 'CLOSED', '1ff49786627b3a5942721b35eb3babd4cc5c046c7060f5974eba32f836a9f7cc', 'c0d35b105b9c687abbc7d79b5bdbc85c2a15257e37bcf7da2859e696e5bbb884', 2.52, 0.250, 'ROLLING_LIVE', 0.08, 'NORMAL', -0.22, -0.4714, 0.70, 'NORMAL', 156.7, 'OK'),
+(63, 'SHP-003', 'STG-02', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:53:53', 2.82, 91.00, 'CLOSED', '554fff1793c445efa786424ee7a2d853c3191daffcbb9e3eb13ddea84a5d2f2e', '277cc5bab3aabafa9e3a435ffe58309372c86fe69b98a5eb4397e11f28322d31', 2.66, 0.250, 'ROLLING_LIVE', 0.64, 'NORMAL', 0.17, 0.3517, -1.20, 'NORMAL', 149.9, 'OK'),
+(64, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:54:12', 2.59, 92.30, 'CLOSED', '2f95496b66eacd8a532cb0b18aceeecab5aee108714b14c10f1c3e74996d464d', 'd0085c92f64c8cbd7dec27535ac477a0b1ab0e9f519552980c38ff3afcc2a514', 2.48, 0.250, 'ROLLING_LIVE', 0.44, 'NORMAL', 0.00, 0.0000, 0.10, 'NORMAL', 154.8, 'OK'),
+(65, 'SHP-005', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:54:16', 2.91, 91.10, 'CLOSED', 'd5b2afc13a9e180c9be7c7807c9d65d9e991a22b57e81f771b10c92596819629', 'b66d94d21fb7f876a3fe7de254de955fa19e426bfd991a6024aa3ea3d5deb815', 2.64, 0.250, 'ROLLING_LIVE', 1.08, 'NORMAL', 0.20, 0.2727, -0.70, 'NORMAL', 148.1, 'OK'),
+(66, 'SHP-006', 'STG-02', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:54:20', 2.42, 91.70, 'CLOSED', 'f773b9ade6100ff385d21b365460d4365619b4764e3b3291ada9205158887856', 'f4adfa7643ef3928cb8c1965e4b666b78a55aedf7daac76baad61fff5728dc34', 2.48, 0.250, 'ROLLING_LIVE', 0.24, 'NORMAL', -0.29, -0.4047, 0.40, 'NORMAL', 158.5, 'OK'),
+(67, 'SHP-001', 'STG-03', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:54:23', 2.90, 90.90, 'CLOSED', 'ca990407dc2c512326fd5d5424c0e07d2ed123af84832abf571b276b6ca654e3', 'c1e9ffce9cf1740aa71dd3302d34c29edda8ffb11ed0cb663f9924da4bdfaf96', 2.47, 0.250, 'ROLLING_LIVE', 1.72, 'NORMAL', 0.35, 0.5385, -1.30, 'NORMAL', 148.3, 'OK'),
+(68, 'SHP-002', 'STG-03', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:54:28', 2.63, 91.80, 'CLOSED', 'c0d35b105b9c687abbc7d79b5bdbc85c2a15257e37bcf7da2859e696e5bbb884', '00d964772bd65888280550b2221da04b9cdad2cda4b13f64b1f11ff0863731fa', 2.52, 0.250, 'ROLLING_LIVE', 0.44, 'NORMAL', 0.13, 0.1950, -0.30, 'NORMAL', 153.9, 'OK'),
+(69, 'SHP-003', 'STG-03', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:54:32', 3.06, 91.30, 'CLOSED', '277cc5bab3aabafa9e3a435ffe58309372c86fe69b98a5eb4397e11f28322d31', '18f66428fe4467b71bef3ae5ffdaee395a7c3161d8bdaf3eb82d00d1d1b44863', 2.68, 0.250, 'ROLLING_LIVE', 1.52, 'NORMAL', 0.24, 0.3692, 0.30, 'NORMAL', 145.0, 'OK'),
+(70, 'SHP-004', 'STG-03', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:54:35', 2.84, 91.00, 'CLOSED', 'd0085c92f64c8cbd7dec27535ac477a0b1ab0e9f519552980c38ff3afcc2a514', 'cd51bf8ba5a1104079f4127344386ef94f0096d4c8f78d43c54c89d00e3ae942', 2.49, 0.250, 'ROLLING_LIVE', 1.40, 'NORMAL', 0.25, 0.6522, -1.30, 'NORMAL', 149.5, 'OK'),
+(71, 'SHP-005', 'STG-03', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:54:40', 2.79, 91.30, 'CLOSED', 'b66d94d21fb7f876a3fe7de254de955fa19e426bfd991a6024aa3ea3d5deb815', '6bb526544bb7023e455e7dc2d897327d0be360009ec8d9d05ccc171fcf44d860', 2.66, 0.250, 'ROLLING_LIVE', 0.52, 'NORMAL', -0.12, -0.3000, 0.20, 'NORMAL', 150.6, 'OK'),
+(72, 'SHP-006', 'STG-03', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:54:44', 2.75, 91.90, 'CLOSED', 'f4adfa7643ef3928cb8c1965e4b666b78a55aedf7daac76baad61fff5728dc34', '603e305ade0e57f487493dc653989af4fd2370b16bd3b1bc2c49e994171dbcec', 2.48, 0.250, 'ROLLING_LIVE', 1.08, 'NORMAL', 0.33, 0.8250, 0.20, 'NORMAL', 151.4, 'OK'),
+(73, 'SHP-001', 'STG-03', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:54:47', 2.64, 91.80, 'CLOSED', 'c1e9ffce9cf1740aa71dd3302d34c29edda8ffb11ed0cb663f9924da4bdfaf96', '4cef53abd8d59b4ccc0381f5f2ea8e4fbf07cac7d9052cd0fd2c6a50d0caf737', 2.50, 0.250, 'ROLLING_LIVE', 0.56, 'NORMAL', -0.26, -0.6500, 0.90, 'NORMAL', 153.7, 'OK'),
+(74, 'SHP-002', 'STG-03', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:54:51', 2.85, 91.60, 'CLOSED', '00d964772bd65888280550b2221da04b9cdad2cda4b13f64b1f11ff0863731fa', '0c385794221111c71d5204820e1432817b80278e86a64520867aaeaf072360bb', 2.53, 0.250, 'ROLLING_LIVE', 1.28, 'NORMAL', 0.22, 0.5739, -0.20, 'NORMAL', 149.3, 'OK'),
+(75, 'SHP-003', 'STG-03', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:54:56', 2.92, 91.80, 'CLOSED', '18f66428fe4467b71bef3ae5ffdaee395a7c3161d8bdaf3eb82d00d1d1b44863', '1835808584163929b022afbd7f894bd5dade0778a62adbd33063030a003f4e19', 2.71, 0.250, 'ROLLING_LIVE', 0.84, 'NORMAL', -0.14, -0.3500, 0.50, 'NORMAL', 147.9, 'OK'),
+(76, 'SHP-004', 'STG-03', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:55:00', 2.85, 91.50, 'CLOSED', 'cd51bf8ba5a1104079f4127344386ef94f0096d4c8f78d43c54c89d00e3ae942', 'bfb72e71ce2cf236ef2df1978b4b6d0e7699d9ebaf5b48296bec9627390c3746', 2.52, 0.250, 'ROLLING_LIVE', 1.32, 'NORMAL', 0.01, 0.0240, 0.50, 'NORMAL', 149.3, 'OK'),
+(77, 'SHP-005', 'STG-03', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:55:25', 2.81, 91.10, 'CLOSED', '6bb526544bb7023e455e7dc2d897327d0be360009ec8d9d05ccc171fcf44d860', 'fc3695513a19135f540d2e46a3b2f30f29437bedb8d734771dcf34f50b47741f', 2.67, 0.250, 'ROLLING_LIVE', 0.56, 'NORMAL', 0.02, 0.0267, -0.20, 'NORMAL', 150.2, 'OK'),
+(78, 'SHP-006', 'STG-03', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:55:29', 2.78, 91.20, 'CLOSED', '603e305ade0e57f487493dc653989af4fd2370b16bd3b1bc2c49e994171dbcec', 'd2af08e01b1bc66c28b548c8b13266d004a30e79134a200ff28bcac9dd18d466', 2.50, 0.250, 'ROLLING_LIVE', 1.12, 'NORMAL', 0.03, 0.0400, -0.70, 'NORMAL', 150.8, 'OK'),
+(79, 'SHP-001', 'STG-03', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:55:34', 2.63, 91.50, 'CLOSED', '4cef53abd8d59b4ccc0381f5f2ea8e4fbf07cac7d9052cd0fd2c6a50d0caf737', 'f7f6634cd1e201d6e39d3c0a053d6d3fcbf21b722bc32c2af46611caea41d02f', 2.51, 0.250, 'ROLLING_LIVE', 0.48, 'NORMAL', -0.01, -0.0128, -0.30, 'NORMAL', 153.9, 'OK'),
+(80, 'SHP-002', 'STG-03', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:55:38', 2.93, 91.00, 'CLOSED', '0c385794221111c71d5204820e1432817b80278e86a64520867aaeaf072360bb', '52dd05c55d443cf9ad1b9b75fb9c2f6636903cf7b6d258189843496e6e05e40b', 2.55, 0.250, 'ROLLING_LIVE', 1.52, 'NORMAL', 0.08, 0.1021, -0.60, 'NORMAL', 147.7, 'OK'),
+(81, 'SHP-003', 'STG-03', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:55:47', 3.03, 90.80, 'CLOSED', '1835808584163929b022afbd7f894bd5dade0778a62adbd33063030a003f4e19', 'ff0ffd544016c19f8709a2ea00edd9859251eb396bd161b3c59a8e42acf292ec', 2.72, 0.250, 'ROLLING_LIVE', 1.24, 'NORMAL', 0.11, 0.1294, -1.00, 'NORMAL', 145.6, 'OK'),
+(82, 'SHP-004', 'STG-03', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:55:51', 2.83, 91.80, 'CLOSED', 'bfb72e71ce2cf236ef2df1978b4b6d0e7699d9ebaf5b48296bec9627390c3746', '77af1dc4564e2bbfdbc178b203e267cb0a9577a9aaa25814c8f96a4f7b8a614d', 2.54, 0.250, 'ROLLING_LIVE', 1.16, 'NORMAL', -0.02, -0.0235, 0.30, 'NORMAL', 149.7, 'OK'),
+(83, 'SHP-005', 'STG-03', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:55:54', 2.96, 90.90, 'CLOSED', 'fc3695513a19135f540d2e46a3b2f30f29437bedb8d734771dcf34f50b47741f', '5470766f2f9700a157a56ca7f3f7f873cc17f77779984564dd82688b9bfc50c9', 2.68, 0.250, 'ROLLING_LIVE', 1.12, 'NORMAL', 0.15, 0.3103, -0.20, 'NORMAL', 147.1, 'OK'),
+(84, 'SHP-006', 'STG-03', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:55:58', 2.70, 91.80, 'CLOSED', 'd2af08e01b1bc66c28b548c8b13266d004a30e79134a200ff28bcac9dd18d466', '3f75f35edefbd980af82b5200b3b4f45aa1e50c663ff1325048952494a4a1343', 2.52, 0.250, 'ROLLING_LIVE', 0.72, 'NORMAL', -0.08, -0.1655, 0.60, 'NORMAL', 152.5, 'OK'),
+(85, 'SHP-001', 'STG-03', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:02', 2.72, 92.10, 'CLOSED', 'f7f6634cd1e201d6e39d3c0a053d6d3fcbf21b722bc32c2af46611caea41d02f', 'b5c9d47a3c1ed05b9e92c38471628e5d4a5858a8575b10f3addb2b5aa2058347', 2.52, 0.250, 'ROLLING_LIVE', 0.80, 'NORMAL', 0.09, 0.1929, 0.60, 'NORMAL', 152.0, 'OK'),
+(86, 'SHP-002', 'STG-03', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:06', 2.87, 91.40, 'CLOSED', '52dd05c55d443cf9ad1b9b75fb9c2f6636903cf7b6d258189843496e6e05e40b', '810a515230e0708ea7bc8405672cdad90823bbe54e20dd4be3803897e21d9ebf', 2.58, 0.250, 'ROLLING_LIVE', 1.16, 'NORMAL', -0.06, -0.1286, 0.40, 'NORMAL', 148.9, 'OK'),
+(87, 'SHP-003', 'STG-03', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:11', 2.70, 92.00, 'CLOSED', 'ff0ffd544016c19f8709a2ea00edd9859251eb396bd161b3c59a8e42acf292ec', '5fb9e22be4a3c36fa8f9ff9a4a3d836e66e0036cbb31f07afe6989b3b4a051a1', 2.75, 0.250, 'ROLLING_LIVE', 0.20, 'NORMAL', -0.33, -0.8250, 1.20, 'NORMAL', 152.5, 'OK'),
+(88, 'SHP-004', 'STG-03', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:14', 2.79, 91.20, 'CLOSED', '77af1dc4564e2bbfdbc178b203e267cb0a9577a9aaa25814c8f96a4f7b8a614d', '0a6a87fb23baff1a23784bcb7f57caaa8fc197ca3c7783b90db7254d4e435d94', 2.57, 0.250, 'ROLLING_LIVE', 0.88, 'NORMAL', -0.04, -0.1043, -0.60, 'NORMAL', 150.6, 'OK'),
+(89, 'SHP-005', 'STG-03', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:19', 3.03, 91.00, 'CLOSED', '5470766f2f9700a157a56ca7f3f7f873cc17f77779984564dd82688b9bfc50c9', '17a0b611a91b2dba6a48219793ad449d135fa747fc7be51ba3ac41ef1379b35d', 2.70, 0.250, 'ROLLING_LIVE', 1.32, 'NORMAL', 0.07, 0.1680, 0.10, 'NORMAL', 145.6, 'OK'),
+(90, 'SHP-006', 'STG-03', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:23', 2.80, 91.40, 'CLOSED', '3f75f35edefbd980af82b5200b3b4f45aa1e50c663ff1325048952494a4a1343', 'dabfd61691d9d6cf913cd38a8e526422aa2fb391d6c5e3a12ac202b424b1a739', 2.53, 0.250, 'ROLLING_LIVE', 1.08, 'NORMAL', 0.10, 0.2400, -0.40, 'NORMAL', 150.4, 'OK'),
+(91, 'SHP-001', 'STG-03', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:27', 2.69, 92.20, 'CLOSED', 'b5c9d47a3c1ed05b9e92c38471628e5d4a5858a8575b10f3addb2b5aa2058347', '86bf0d71515b8dc782b1f88f64454b35c2885146a8b3d13583d86a3bfed9b5e4', 2.54, 0.250, 'ROLLING_LIVE', 0.60, 'NORMAL', -0.03, -0.0720, 0.10, 'NORMAL', 152.7, 'OK'),
+(92, 'SHP-002', 'STG-03', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:31', 2.65, 91.30, 'CLOSED', '810a515230e0708ea7bc8405672cdad90823bbe54e20dd4be3803897e21d9ebf', '4d5c345cbe915f186dfb4b9293014a5197390e0edcc7f020ea736657eba72a95', 2.60, 0.250, 'ROLLING_LIVE', 0.20, 'NORMAL', -0.22, -0.5280, -0.10, 'NORMAL', 153.5, 'OK'),
+(93, 'SHP-003', 'STG-03', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:37', 2.81, 91.80, 'CLOSED', '5fb9e22be4a3c36fa8f9ff9a4a3d836e66e0036cbb31f07afe6989b3b4a051a1', '6e23dc569c3dfbf41d913f6efdefb813c5810740144a5f9b74811a7e7d5d383a', 2.74, 0.250, 'ROLLING_LIVE', 0.28, 'NORMAL', 0.11, 0.2538, -0.20, 'NORMAL', 150.2, 'OK'),
+(94, 'SHP-004', 'STG-03', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:40', 2.82, 91.20, 'CLOSED', '0a6a87fb23baff1a23784bcb7f57caaa8fc197ca3c7783b90db7254d4e435d94', 'b6f39a1cb9105f75f350127d4546cb5bfeaeb41966124e1e78f05c130f324b39', 2.58, 0.250, 'ROLLING_LIVE', 0.96, 'NORMAL', 0.03, 0.0692, 0.00, 'NORMAL', 149.9, 'OK'),
+(95, 'SHP-005', 'STG-03', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:44', 2.97, 91.10, 'CLOSED', '17a0b611a91b2dba6a48219793ad449d135fa747fc7be51ba3ac41ef1379b35d', '13b86d5813b901b42b05293358d4abc5130a7c6e4ff11a373d81f2dd6100cc74', 2.72, 0.250, 'ROLLING_LIVE', 1.00, 'NORMAL', -0.06, -0.1440, 0.10, 'NORMAL', 146.9, 'OK'),
+(96, 'SHP-006', 'STG-03', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:48', 2.84, 91.20, 'CLOSED', 'dabfd61691d9d6cf913cd38a8e526422aa2fb391d6c5e3a12ac202b424b1a739', '1aa9119deab21aeaa8dc1d2d44d1ed1608fa3498396c9ee98151b98b1fa904e4', 2.55, 0.250, 'ROLLING_LIVE', 1.16, 'NORMAL', 0.04, 0.0960, -0.20, 'NORMAL', 149.5, 'OK'),
+(97, 'SHP-001', 'STG-04', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:51', 2.85, 91.30, 'CLOSED', '86bf0d71515b8dc782b1f88f64454b35c2885146a8b3d13583d86a3bfed9b5e4', 'd63173ebafab0bf3fc0baf54a30ee3292faed12ce14bcce6ea9bf44cf9399dd2', 2.54, 0.250, 'ROLLING_LIVE', 1.24, 'NORMAL', 0.16, 0.4000, -0.90, 'NORMAL', 149.3, 'OK'),
+(98, 'SHP-002', 'STG-04', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:56:58', 3.15, 91.20, 'CLOSED', '4d5c345cbe915f186dfb4b9293014a5197390e0edcc7f020ea736657eba72a95', 'f8f5ad8fa20cdbf2d8d9deaab292f54a8b7a95be3e8ff20a44c64c7c0d00c76f', 2.60, 0.250, 'ROLLING_LIVE', 2.20, 'NORMAL', 0.50, 1.1111, -0.10, 'NORMAL', 143.2, 'OK'),
+(99, 'SHP-003', 'STG-04', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:03', 3.00, 91.60, 'CLOSED', '6e23dc569c3dfbf41d913f6efdefb813c5810740144a5f9b74811a7e7d5d383a', '57797a067bc84b35a6ae69d8c2292689379401597c61f69a74f637f70234a727', 2.75, 0.250, 'ROLLING_LIVE', 1.00, 'NORMAL', 0.19, 0.4385, -0.20, 'NORMAL', 146.3, 'OK'),
+(100, 'SHP-004', 'STG-04', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:07', 2.89, 91.70, 'CLOSED', 'b6f39a1cb9105f75f350127d4546cb5bfeaeb41966124e1e78f05c130f324b39', '71f327ad59a1790228fb2d8bd3f5ea1162385d6f39c3e3e09fa8783fa30a7b5f', 2.60, 0.250, 'ROLLING_LIVE', 1.16, 'NORMAL', 0.07, 0.1556, 0.50, 'NORMAL', 148.5, 'OK'),
+(101, 'SHP-005', 'STG-04', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:14', 3.15, 91.20, 'CLOSED', '13b86d5813b901b42b05293358d4abc5130a7c6e4ff11a373d81f2dd6100cc74', '0a933b6e27df74394fb299e0a347f5b7153e59b4a31d3c38ef4f7a5041293df9', 2.74, 0.250, 'ROLLING_LIVE', 1.64, 'NORMAL', 0.18, 0.3600, 0.10, 'NORMAL', 143.2, 'OK'),
+(102, 'SHP-006', 'STG-04', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:18', 2.82, 91.10, 'CLOSED', '1aa9119deab21aeaa8dc1d2d44d1ed1608fa3498396c9ee98151b98b1fa904e4', '39e60ab1e3be3ab8f8991dfb17047667fba83569a6434fc8f0188dbee03a2d86', 2.57, 0.250, 'ROLLING_LIVE', 1.00, 'NORMAL', -0.02, -0.0400, -0.10, 'NORMAL', 149.9, 'OK'),
+(103, 'SHP-001', 'STG-04', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:23', 2.77, 91.40, 'CLOSED', 'd63173ebafab0bf3fc0baf54a30ee3292faed12ce14bcce6ea9bf44cf9399dd2', '0fcedbc76a6ce099c310eb52907aebe962d316f674c0afc74afc1cc4a4c67106', 2.56, 0.250, 'ROLLING_LIVE', 0.84, 'NORMAL', -0.08, -0.1500, 0.10, 'NORMAL', 151.0, 'OK'),
+(104, 'SHP-002', 'STG-04', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:28', 2.96, 90.80, 'CLOSED', 'f8f5ad8fa20cdbf2d8d9deaab292f54a8b7a95be3e8ff20a44c64c7c0d00c76f', '002250ac59ef1192660ca8c759acc8d5a05ddd3f236b64d820cd2b2dacd08043', 2.63, 0.250, 'ROLLING_LIVE', 1.32, 'NORMAL', -0.19, -0.3800, -0.40, 'NORMAL', 147.1, 'OK'),
+(105, 'SHP-003', 'STG-04', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:33', 2.80, 91.20, 'CLOSED', '57797a067bc84b35a6ae69d8c2292689379401597c61f69a74f637f70234a727', 'f27fecfec2189dedc6a446662b7a466636f9e9693daa37a61d431cc2c5d9450f', 2.76, 0.250, 'ROLLING_LIVE', 0.16, 'NORMAL', -0.20, -0.4000, -0.40, 'NORMAL', 150.4, 'OK'),
+(106, 'SHP-004', 'STG-04', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:38', 3.12, 91.20, 'CLOSED', '71f327ad59a1790228fb2d8bd3f5ea1162385d6f39c3e3e09fa8783fa30a7b5f', '35412c2cbe2a0367bb31e33b9071826ffc9ef6f0a19eeec60625aca17b273903', 2.61, 0.250, 'ROLLING_LIVE', 2.04, 'NORMAL', 0.23, 0.4452, -0.50, 'NORMAL', 143.8, 'OK'),
+(107, 'SHP-005', 'STG-04', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:42', 2.96, 91.60, 'CLOSED', '0a933b6e27df74394fb299e0a347f5b7153e59b4a31d3c38ef4f7a5041293df9', '2e4f1b6aba4f4d2d86521fb761661b26f3a0b8b1fa5b1261d7645fb33563fb01', 2.76, 0.250, 'ROLLING_LIVE', 0.80, 'NORMAL', -0.19, -0.4071, 0.40, 'NORMAL', 147.1, 'OK'),
+(108, 'SHP-006', 'STG-04', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:46', 2.90, 91.80, 'CLOSED', '39e60ab1e3be3ab8f8991dfb17047667fba83569a6434fc8f0188dbee03a2d86', '57a00b6ece3f3daca3a878ff750ccd966642df7fca901b24e27b43527a75b5c4', 2.58, 0.250, 'ROLLING_LIVE', 1.28, 'NORMAL', 0.08, 0.1714, 0.70, 'NORMAL', 148.3, 'OK'),
+(109, 'SHP-001', 'STG-04', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:50', 2.69, 91.30, 'CLOSED', '0fcedbc76a6ce099c310eb52907aebe962d316f674c0afc74afc1cc4a4c67106', '33e2596d9f14d46c81a0239fdaffa83d5505a1ee99fb2df94d59eb4e81fcc109', 2.57, 0.250, 'ROLLING_LIVE', 0.48, 'NORMAL', -0.08, -0.1778, -0.10, 'NORMAL', 152.7, 'OK'),
+(110, 'SHP-002', 'STG-04', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:55', 2.89, 91.10, 'CLOSED', '002250ac59ef1192660ca8c759acc8d5a05ddd3f236b64d820cd2b2dacd08043', 'f01a3faf537fe4dfc352fa57fea000525b355409017f9ff9d4cdf1c92cd2fa6e', 2.65, 0.250, 'ROLLING_LIVE', 0.96, 'NORMAL', -0.07, -0.1556, 0.30, 'NORMAL', 148.5, 'OK'),
+(111, 'SHP-003', 'STG-04', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:57:59', 3.15, 90.90, 'CLOSED', 'f27fecfec2189dedc6a446662b7a466636f9e9693daa37a61d431cc2c5d9450f', '689b122402a5d19e0a2e645a02a3867adcea13436c5a860dcefc07ce4fb4acd1', 2.76, 0.250, 'ROLLING_LIVE', 1.56, 'NORMAL', 0.35, 0.8077, -0.30, 'NORMAL', 143.2, 'OK'),
+(112, 'SHP-004', 'STG-04', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:58:05', 2.87, 91.60, 'CLOSED', '35412c2cbe2a0367bb31e33b9071826ffc9ef6f0a19eeec60625aca17b273903', '5ef715051d555b5c712857b1216c003a93c7cda77e3678fce24a3788b55044e2', 2.64, 0.250, 'ROLLING_LIVE', 0.92, 'NORMAL', -0.25, -0.5556, 0.40, 'NORMAL', 148.9, 'OK'),
+(113, 'SHP-005', 'STG-04', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:58:09', 3.15, 90.90, 'CLOSED', '2e4f1b6aba4f4d2d86521fb761661b26f3a0b8b1fa5b1261d7645fb33563fb01', '17b6dcd33e0a8fbdbefe9bd19a994a8cbc1459c034a849350f734fbed322c4d1', 2.77, 0.250, 'ROLLING_LIVE', 1.52, 'NORMAL', 0.19, 0.4222, -0.70, 'NORMAL', 143.2, 'OK'),
+(114, 'SHP-006', 'STG-04', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:58:13', 2.92, 91.60, 'CLOSED', '57a00b6ece3f3daca3a878ff750ccd966642df7fca901b24e27b43527a75b5c4', '5310fa6efa9d150debcbb05787c13f29a063d5f74e6f86276d17f404de047176', 2.60, 0.250, 'ROLLING_LIVE', 1.28, 'NORMAL', 0.02, 0.0444, -0.20, 'NORMAL', 147.9, 'OK'),
+(115, 'SHP-001', 'STG-04', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:58:17', 3.00, 90.70, 'CLOSED', '33e2596d9f14d46c81a0239fdaffa83d5505a1ee99fb2df94d59eb4e81fcc109', 'b0cb95c0b0a421b9b322d5761c0d34695b3518bba4acb3bf6b3c41c8d2dbb228', 2.58, 0.250, 'ROLLING_LIVE', 1.68, 'NORMAL', 0.31, 0.6889, -0.60, 'NORMAL', 146.3, 'OK'),
+(116, 'SHP-002', 'STG-04', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:58:22', 3.15, 90.50, 'CLOSED', 'f01a3faf537fe4dfc352fa57fea000525b355409017f9ff9d4cdf1c92cd2fa6e', '8504314250e94719204baab102b3e481c367622d82c53fa9668e2da1eaee3b7c', 2.66, 0.250, 'ROLLING_LIVE', 1.96, 'NORMAL', 0.26, 0.5778, -0.60, 'NORMAL', 143.2, 'OK'),
+(117, 'SHP-003', 'STG-04', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:58:27', 2.89, 91.10, 'CLOSED', '689b122402a5d19e0a2e645a02a3867adcea13436c5a860dcefc07ce4fb4acd1', 'e812044ebdbb5f4accd07d4da5e8ef317eecdaefaf80bbe87fc24945aa306aa1', 2.78, 0.250, 'ROLLING_LIVE', 0.44, 'NORMAL', -0.26, -0.5571, 0.20, 'NORMAL', 148.5, 'OK'),
+(118, 'SHP-004', 'STG-04', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:58:37', 2.81, 91.10, 'CLOSED', '5ef715051d555b5c712857b1216c003a93c7cda77e3678fce24a3788b55044e2', '0830031b656775e5f9ec1be6053a2b897de7c7e812af6958b9f93bc151ff9d8b', 2.65, 0.250, 'ROLLING_LIVE', 0.64, 'NORMAL', -0.06, -0.1125, -0.50, 'NORMAL', 150.2, 'OK'),
+(119, 'SHP-005', 'STG-04', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:58:42', 3.13, 91.00, 'CLOSED', '17b6dcd33e0a8fbdbefe9bd19a994a8cbc1459c034a849350f734fbed322c4d1', 'ff99428d8014cd7ab17016c87f0334b4938f1b47c0970dbbb5baae0f67806552', 2.79, 0.250, 'ROLLING_LIVE', 1.36, 'NORMAL', -0.02, -0.0364, 0.10, 'NORMAL', 143.6, 'OK'),
+(120, 'SHP-006', 'STG-04', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:58:46', 2.82, 91.60, 'CLOSED', '5310fa6efa9d150debcbb05787c13f29a063d5f74e6f86276d17f404de047176', '06eb77e7f514fa955a3c2aba0b192fa507078b100021195754b47ed3010dad0f', 2.62, 0.250, 'ROLLING_LIVE', 0.80, 'NORMAL', -0.10, -0.1818, 0.00, 'NORMAL', 149.9, 'OK'),
+(121, 'SHP-001', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:58:50', 3.70, 89.50, 'CLOSED', 'b0cb95c0b0a421b9b322d5761c0d34695b3518bba4acb3bf6b3c41c8d2dbb228', 'c8cf0378ce1867c3d7bd3ab0da75eb857006d025c3b8d76119bfe18b60b987bd', 2.60, 0.250, 'ROLLING_LIVE', 4.40, 'ANOMALY', 0.70, 1.2727, -1.20, 'NORMAL', 132.7, 'EARLY_WARNING'),
+(122, 'SHP-002', 'STG-02', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:58:53', 3.75, 89.50, 'CLOSED', '8504314250e94719204baab102b3e481c367622d82c53fa9668e2da1eaee3b7c', '8eb3a03367a9a09bdddbecd080592d71b86006ff4fb07a4925db67236b8849c3', 2.69, 0.250, 'ROLLING_LIVE', 4.24, 'ANOMALY', 0.60, 1.1613, -1.00, 'NORMAL', 131.8, 'EARLY_WARNING'),
+(123, 'SHP-003', 'STG-02', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:58:57', 3.79, 89.50, 'CLOSED', 'e812044ebdbb5f4accd07d4da5e8ef317eecdaefaf80bbe87fc24945aa306aa1', '295609dca7e404b49f4c935c888c691ebaed2b1a969e86d4e5cfa0e0a57c08f5', 2.79, 0.250, 'ROLLING_LIVE', 4.00, 'ANOMALY', 0.90, 1.8000, -1.60, 'NORMAL', 131.1, 'EARLY_WARNING'),
+(124, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:59:03', 3.73, 89.50, 'CLOSED', '0830031b656775e5f9ec1be6053a2b897de7c7e812af6958b9f93bc151ff9d8b', 'd28858b140a6a4c7d4c374497bf7312d1bf38f5ba07a188b4d0434688679361a', 2.66, 0.250, 'ROLLING_LIVE', 4.28, 'ANOMALY', 0.92, 2.1231, -1.60, 'NORMAL', 132.2, 'EARLY_WARNING'),
+(125, 'SHP-005', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:59:08', 3.81, 89.50, 'CLOSED', 'ff99428d8014cd7ab17016c87f0334b4938f1b47c0970dbbb5baae0f67806552', '5b60ff68f048920911fd02bb358b73364603916eeaceddfdd42cbac9e21d714f', 2.81, 0.250, 'ROLLING_LIVE', 4.00, 'ANOMALY', 0.68, 1.5692, -1.50, 'NORMAL', 130.7, 'EARLY_WARNING'),
+(126, 'SHP-006', 'STG-02', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 20:59:15', 3.71, 89.50, 'CLOSED', '06eb77e7f514fa955a3c2aba0b192fa507078b100021195754b47ed3010dad0f', 'bec963851e0576ea24e1d1d5dfe36bed16a8dae6148f089a61bf546735ced315', 2.63, 0.250, 'ROLLING_LIVE', 4.32, 'ANOMALY', 0.89, 1.8414, -2.10, 'NORMAL', 132.5, 'EARLY_WARNING'),
+(127, 'SHP-001', 'STG-02', 'FLT-01', 'RUL-02', 'WEB-SIMULATOR', '2026-12-26 20:59:19', 4.57, 87.00, 'CLOSED', 'c8cf0378ce1867c3d7bd3ab0da75eb857006d025c3b8d76119bfe18b60b987bd', '5e2ffe9b3934295dc396b515e204c96f8b088f0629c4999375cbdc0e7e0b0148', 2.60, 0.250, 'ROLLING_LIVE', 7.88, 'ANOMALY', 0.87, 1.8000, -2.50, 'NORMAL', 117.6, 'EARLY_WARNING'),
+(128, 'SHP-002', 'STG-02', 'FLT-02', 'RUL-02', 'WEB-SIMULATOR', '2026-12-26 20:59:25', 4.65, 87.00, 'CLOSED', '8eb3a03367a9a09bdddbecd080592d71b86006ff4fb07a4925db67236b8849c3', 'c29ae5e4a3864577fefeb15889b776e123de259ec073a936b50d909c865917e3', 2.69, 0.250, 'ROLLING_LIVE', 7.84, 'ANOMALY', 0.90, 1.6875, -2.50, 'NORMAL', 116.3, 'EARLY_WARNING'),
+(129, 'SHP-003', 'STG-02', 'FLT-03', 'RUL-02', 'WEB-SIMULATOR', '2026-12-26 20:59:28', 4.71, 87.00, 'CLOSED', '295609dca7e404b49f4c935c888c691ebaed2b1a969e86d4e5cfa0e0a57c08f5', 'a182398c20770649e925f5a181e2f25df187fd0872ec8991b57a923a23a3d0c3', 2.79, 0.250, 'ROLLING_LIVE', 7.68, 'ANOMALY', 0.92, 1.7806, -2.50, 'NORMAL', 115.4, 'EARLY_WARNING'),
+(130, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'WEB-SIMULATOR', '2026-12-26 20:59:33', 4.61, 87.00, 'CLOSED', 'd28858b140a6a4c7d4c374497bf7312d1bf38f5ba07a188b4d0434688679361a', 'b7ce1b7b32b7ceff1a45cfa15d7aaaee711d13da7f30245e0dd5c92471ec04d4', 2.66, 0.250, 'ROLLING_LIVE', 7.80, 'ANOMALY', 0.88, 1.7600, -2.50, 'NORMAL', 117.0, 'EARLY_WARNING'),
+(131, 'SHP-005', 'STG-02', 'FLT-01', 'RUL-02', 'WEB-SIMULATOR', '2026-12-26 20:59:37', 4.75, 87.00, 'CLOSED', '5b60ff68f048920911fd02bb358b73364603916eeaceddfdd42cbac9e21d714f', '9905dceb288848e05998aa24f35b7804ad165686a0e4600e7dfa421050ec26f9', 2.81, 0.250, 'ROLLING_LIVE', 7.76, 'ANOMALY', 0.94, 1.9448, -2.50, 'NORMAL', 114.7, 'EARLY_WARNING'),
+(132, 'SHP-006', 'STG-02', 'FLT-05', 'RUL-02', 'WEB-SIMULATOR', '2026-12-26 20:59:40', 4.59, 87.00, 'CLOSED', 'bec963851e0576ea24e1d1d5dfe36bed16a8dae6148f089a61bf546735ced315', 'ea50d57b59c453b9b6e4e495f5565ff85f09739785facde4c23e50e8d28958d7', 2.63, 0.250, 'ROLLING_LIVE', 7.84, 'ANOMALY', 0.88, 2.1120, -2.50, 'NORMAL', 117.3, 'EARLY_WARNING'),
+(133, 'SHP-001', 'STG-03', 'FLT-01', 'RUL-03', 'WEB-SIMULATOR', '2026-12-26 20:59:44', 6.70, 84.50, 'CLOSED', '5e2ffe9b3934295dc396b515e204c96f8b088f0629c4999375cbdc0e7e0b0148', 'b9943aff4ced67b0e24d08925528d0d7738bb9ef74935ba3e8b5d0b5c44615a3', 2.60, 0.250, 'ROLLING_LIVE', 16.40, 'ANOMALY', 2.13, 5.1120, -2.50, 'NORMAL', 87.6, 'HACCP_BREACH'),
+(134, 'SHP-002', 'STG-03', 'FLT-02', 'RUL-03', 'WEB-SIMULATOR', '2026-12-26 20:59:48', 6.85, 84.50, 'CLOSED', 'c29ae5e4a3864577fefeb15889b776e123de259ec073a936b50d909c865917e3', '55e11abafaf6b5c502bd74ae5d79483b420886b59206b00251f4d4b8dbfce3fc', 2.69, 0.250, 'ROLLING_LIVE', 16.64, 'ANOMALY', 2.20, 5.7391, -2.50, 'NORMAL', 85.8, 'HACCP_BREACH'),
+(135, 'SHP-003', 'STG-03', 'FLT-03', 'RUL-03', 'WEB-SIMULATOR', '2026-12-26 20:59:52', 6.97, 84.50, 'CLOSED', 'a182398c20770649e925f5a181e2f25df187fd0872ec8991b57a923a23a3d0c3', 'ea0597416c45976ba8f5168644a3f7964a3af830099705f7aec696c2dfa0d194', 2.79, 0.250, 'ROLLING_LIVE', 16.72, 'ANOMALY', 2.26, 5.6500, -2.50, 'NORMAL', 84.4, 'HACCP_BREACH'),
+(136, 'SHP-004', 'STG-03', 'FLT-04', 'RUL-03', 'WEB-SIMULATOR', '2026-12-26 20:59:55', 6.77, 84.50, 'CLOSED', 'b7ce1b7b32b7ceff1a45cfa15d7aaaee711d13da7f30245e0dd5c92471ec04d4', '3f13b0e25ce20268f1dbd605536768875396b42a0c34cd699672262664c08da8', 2.66, 0.250, 'ROLLING_LIVE', 16.44, 'ANOMALY', 2.16, 5.8909, -2.50, 'NORMAL', 86.7, 'HACCP_BREACH'),
+(137, 'SHP-005', 'STG-03', 'FLT-01', 'RUL-03', 'WEB-SIMULATOR', '2026-12-26 21:00:00', 7.03, 84.50, 'CLOSED', '9905dceb288848e05998aa24f35b7804ad165686a0e4600e7dfa421050ec26f9', 'c74a0348a0d8bc9bc9adae75fe6a91b7500cc89821651c26a0be18fa6874bd8d', 2.81, 0.250, 'ROLLING_LIVE', 16.88, 'ANOMALY', 2.28, 5.9478, -2.50, 'NORMAL', 83.7, 'HACCP_BREACH'),
+(138, 'SHP-006', 'STG-03', 'FLT-05', 'RUL-03', 'WEB-SIMULATOR', '2026-12-26 21:00:04', 6.73, 84.50, 'CLOSED', 'ea50d57b59c453b9b6e4e495f5565ff85f09739785facde4c23e50e8d28958d7', '0b6d501e62a3da7656b369a2cf1e8f533e51c66437d4709f90e8e1b14cf15318', 2.63, 0.250, 'ROLLING_LIVE', 16.40, 'ANOMALY', 2.14, 5.3500, -2.50, 'NORMAL', 87.2, 'HACCP_BREACH'),
+(139, 'SHP-001', 'STG-02', 'FLT-01', 'RUL-04', 'WEB-SIMULATOR', '2026-12-26 21:00:08', 4.20, 81.50, 'OPEN', 'b9943aff4ced67b0e24d08925528d0d7738bb9ef74935ba3e8b5d0b5c44615a3', '5756d96682c2331041a7d9cbbd5e94cc3bb33ded193e1e6f3512d4923ef2b46b', 2.60, 0.250, 'ROLLING_LIVE', 6.40, 'ANOMALY', -2.50, -6.2500, -3.00, 'NORMAL', 123.8, 'TAMPER_ALERT'),
+(140, 'SHP-002', 'STG-02', 'FLT-02', 'RUL-04', 'WEB-SIMULATOR', '2026-12-26 21:00:12', 4.20, 81.50, 'OPEN', '55e11abafaf6b5c502bd74ae5d79483b420886b59206b00251f4d4b8dbfce3fc', '5f132f9b69a1653b4cae89885f445e597d5ed2c913cefacc506166ae22ccb055', 2.69, 0.250, 'ROLLING_LIVE', 6.04, 'ANOMALY', -2.65, -6.6250, -3.00, 'NORMAL', 123.8, 'TAMPER_ALERT'),
+(141, 'SHP-003', 'STG-02', 'FLT-03', 'RUL-04', 'WEB-SIMULATOR', '2026-12-26 21:00:19', 4.20, 81.50, 'OPEN', 'ea0597416c45976ba8f5168644a3f7964a3af830099705f7aec696c2dfa0d194', 'c81487729667d681b76f17bf2f66ec600b0b3261a4c8b4dcfc786f4be87119dd', 2.79, 0.250, 'ROLLING_LIVE', 5.64, 'ANOMALY', -2.77, -6.1556, -3.00, 'NORMAL', 123.8, 'TAMPER_ALERT'),
+(142, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-04', 'WEB-SIMULATOR', '2026-12-26 21:00:23', 4.20, 81.50, 'OPEN', '3f13b0e25ce20268f1dbd605536768875396b42a0c34cd699672262664c08da8', '35687d710fb8f4cbd3a47d25643ad6a1da46597123ba64f6a65ab55de3d70700', 2.66, 0.250, 'ROLLING_LIVE', 6.16, 'ANOMALY', -2.57, -5.5071, -3.00, 'NORMAL', 123.8, 'TAMPER_ALERT'),
+(143, 'SHP-005', 'STG-02', 'FLT-01', 'RUL-04', 'WEB-SIMULATOR', '2026-12-26 21:00:27', 4.20, 81.50, 'OPEN', 'c74a0348a0d8bc9bc9adae75fe6a91b7500cc89821651c26a0be18fa6874bd8d', '99f0fb588774169ba49a8478db5315f225154507ccf218f0868583b773832081', 2.81, 0.250, 'ROLLING_LIVE', 5.56, 'ANOMALY', -2.83, -6.2889, -3.00, 'NORMAL', 123.8, 'TAMPER_ALERT'),
+(144, 'SHP-006', 'STG-02', 'FLT-05', 'RUL-04', 'WEB-SIMULATOR', '2026-12-26 21:00:35', 4.20, 81.50, 'OPEN', '0b6d501e62a3da7656b369a2cf1e8f533e51c66437d4709f90e8e1b14cf15318', '2d6ce2e2e43c0d6b8bc2e82f0d8c5680f2a26eadd8d9ab75781ae927d7450548', 2.63, 0.250, 'ROLLING_LIVE', 6.28, 'ANOMALY', -2.53, -4.8968, -3.00, 'NORMAL', 123.8, 'TAMPER_ALERT'),
+(145, 'SHP-001', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:00:40', 2.65, 91.00, 'CLOSED', '5756d96682c2331041a7d9cbbd5e94cc3bb33ded193e1e6f3512d4923ef2b46b', '7629841a895e76fbcbdeb4d11bbd614afa38b6cddb3a26436e250c85aa2b6481', 2.60, 0.250, 'ROLLING_LIVE', 0.20, 'NORMAL', -1.55, -2.9063, 9.50, 'NORMAL', 153.5, 'OK'),
+(146, 'SHP-002', 'STG-02', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:00:47', 2.65, 91.00, 'CLOSED', '5f132f9b69a1653b4cae89885f445e597d5ed2c913cefacc506166ae22ccb055', 'bfe56a3f978c5c01e8636cf8cbc1549c8bf181ca852df9fae8c05eab76cdd320', 2.69, 0.250, 'ROLLING_LIVE', 0.16, 'NORMAL', -1.55, -2.6571, 9.50, 'NORMAL', 153.5, 'OK'),
+(147, 'SHP-003', 'STG-02', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:00:51', 2.65, 91.00, 'CLOSED', 'c81487729667d681b76f17bf2f66ec600b0b3261a4c8b4dcfc786f4be87119dd', '3bda18492835d096a51de0aa7393579b92b47939c06f8baf960cf29b85fa5737', 2.79, 0.250, 'ROLLING_LIVE', 0.56, 'NORMAL', -1.55, -2.9063, 9.50, 'NORMAL', 153.5, 'OK'),
+(148, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:00:55', 2.65, 91.00, 'CLOSED', '35687d710fb8f4cbd3a47d25643ad6a1da46597123ba64f6a65ab55de3d70700', '8f9d2e3c064ea7d39ae2434d0445cd7575d98e4bd0dc15fe25a35b086a6a07e1', 2.66, 0.250, 'ROLLING_LIVE', 0.04, 'NORMAL', -1.55, -2.9063, 9.50, 'NORMAL', 153.5, 'OK');
+INSERT INTO `fact_chain_telemetry` (`block_id`, `shipment_id`, `stage_id`, `fleet_id`, `rule_id`, `device_id`, `recorded_at`, `temp_c`, `humidity_rh`, `door_status`, `prev_hash`, `block_hash`, `prior_mean_c`, `prior_std_c`, `baseline_source`, `z_score`, `z_flag`, `delta_t_c`, `thermal_velocity_c_min`, `delta_rh`, `door_physics_flag`, `instant_q10_life_hrs`, `enhanced_alert_status`) VALUES
+(149, 'SHP-005', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:01:00', 2.65, 91.00, 'CLOSED', '99f0fb588774169ba49a8478db5315f225154507ccf218f0868583b773832081', 'df812726c79e6b9bf38c10f245eeaa92a0707c7cfab4596f6e9deb3bc30371fa', 2.81, 0.250, 'ROLLING_LIVE', 0.64, 'NORMAL', -1.55, -2.8182, 9.50, 'NORMAL', 153.5, 'OK'),
+(150, 'SHP-006', 'STG-02', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:01:06', 2.65, 91.00, 'CLOSED', '2d6ce2e2e43c0d6b8bc2e82f0d8c5680f2a26eadd8d9ab75781ae927d7450548', 'cbaab9e3dc57075fd9c9fbb1981ecce042cd9d3aeb718139df3b36b60c4cc0f8', 2.63, 0.250, 'ROLLING_LIVE', 0.08, 'NORMAL', -1.55, -3.0000, 9.50, 'NORMAL', 153.5, 'OK'),
+(151, 'SHP-001', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:01:12', 3.55, 83.00, 'CLOSED', '7629841a895e76fbcbdeb4d11bbd614afa38b6cddb3a26436e250c85aa2b6481', '2330cb70ca9529943363ac68fde1dd3f794f11a5e9d9689189b42ebef26dcf27', 2.62, 0.250, 'ROLLING_LIVE', 3.72, 'ANOMALY', 0.90, 1.6875, -8.00, 'PHYSICS_TAMPER', 135.5, 'TAMPER_ALERT'),
+(152, 'SHP-002', 'STG-02', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:01:16', 3.55, 83.00, 'CLOSED', 'bfe56a3f978c5c01e8636cf8cbc1549c8bf181ca852df9fae8c05eab76cdd320', 'ade28798d089d27668791304d66430ec91ce48d304c3c25bbf6b6da48c96001b', 2.70, 0.250, 'ROLLING_LIVE', 3.40, 'ANOMALY', 0.90, 1.8621, -8.00, 'PHYSICS_TAMPER', 135.5, 'TAMPER_ALERT'),
+(153, 'SHP-003', 'STG-02', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:01:21', 3.55, 83.00, 'CLOSED', '3bda18492835d096a51de0aa7393579b92b47939c06f8baf960cf29b85fa5737', 'ead22dccf15450c5c25d7314e8df9d29cb7d8ccf1340832a390be06837bede4c', 2.80, 0.250, 'ROLLING_LIVE', 3.00, 'ANOMALY', 0.90, 1.8000, -8.00, 'PHYSICS_TAMPER', 135.5, 'TAMPER_ALERT'),
+(154, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:01:26', 3.55, 83.00, 'CLOSED', '8f9d2e3c064ea7d39ae2434d0445cd7575d98e4bd0dc15fe25a35b086a6a07e1', 'c082c3b43e3a98dedea618354922a5e8ca0a0427caa9271bc78096a081ab6db8', 2.68, 0.250, 'ROLLING_LIVE', 3.48, 'ANOMALY', 0.90, 1.7419, -8.00, 'PHYSICS_TAMPER', 135.5, 'TAMPER_ALERT'),
+(155, 'SHP-005', 'STG-02', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:01:30', 3.55, 83.00, 'CLOSED', 'df812726c79e6b9bf38c10f245eeaa92a0707c7cfab4596f6e9deb3bc30371fa', 'cd9e62e2b3e2f15bb76c16158ea53b1b5054719dd76c1ece3624e0955e38408d', 2.82, 0.250, 'ROLLING_LIVE', 2.92, 'ANOMALY', 0.90, 1.8000, -8.00, 'PHYSICS_TAMPER', 135.5, 'TAMPER_ALERT'),
+(156, 'SHP-006', 'STG-02', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:01:38', 3.55, 83.00, 'CLOSED', 'cbaab9e3dc57075fd9c9fbb1981ecce042cd9d3aeb718139df3b36b60c4cc0f8', '152284d1d96149c73753a98086c022487201a77d86d6046af3502c0bc5ed82e1', 2.64, 0.250, 'ROLLING_LIVE', 3.64, 'ANOMALY', 0.90, 1.6875, -8.00, 'PHYSICS_TAMPER', 135.5, 'TAMPER_ALERT'),
+(157, 'SHP-001', 'STG-04', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:01:42', 2.52, 91.40, 'CLOSED', '2330cb70ca9529943363ac68fde1dd3f794f11a5e9d9689189b42ebef26dcf27', '7d1d08664c3f1e0c51d7486182cade5452afa6e9f7c1cef5ffe32d63032bcd98', 2.62, 0.250, 'ROLLING_LIVE', 0.40, 'NORMAL', -1.03, -2.0600, 8.40, 'NORMAL', 156.3, 'OK'),
+(158, 'SHP-002', 'STG-04', 'FLT-02', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:01:48', 2.62, 91.20, 'CLOSED', 'ade28798d089d27668791304d66430ec91ce48d304c3c25bbf6b6da48c96001b', '796d1c6f3a248c2840cb9d7e94a8dc243ab71be156bb1085e577493dace5e043', 2.70, 0.250, 'ROLLING_LIVE', 0.32, 'NORMAL', -0.93, -1.7438, 8.20, 'NORMAL', 154.2, 'OK'),
+(159, 'SHP-003', 'STG-04', 'FLT-03', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:01:53', 2.70, 91.00, 'CLOSED', 'ead22dccf15450c5c25d7314e8df9d29cb7d8ccf1340832a390be06837bede4c', 'c605db27f5bfa4b812ec1c23d765b51111447689e30031221a953d6f463a7ce1', 2.80, 0.250, 'ROLLING_LIVE', 0.40, 'NORMAL', -0.85, -1.5938, 8.00, 'NORMAL', 152.5, 'OK'),
+(160, 'SHP-004', 'STG-04', 'FLT-04', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:02:00', 2.57, 91.30, 'CLOSED', 'c082c3b43e3a98dedea618354922a5e8ca0a0427caa9271bc78096a081ab6db8', '89778ad4f531ea30f92d60ff8b45551a48f23ea9ff2faf3a9ea6e1632e7e0e16', 2.68, 0.250, 'ROLLING_LIVE', 0.44, 'NORMAL', -0.98, -1.7294, 8.30, 'NORMAL', 155.2, 'OK'),
+(161, 'SHP-005', 'STG-04', 'FLT-01', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:02:05', 2.74, 91.00, 'CLOSED', 'cd9e62e2b3e2f15bb76c16158ea53b1b5054719dd76c1ece3624e0955e38408d', '16262dc6d254597d736056ebc7b602749fde53fbeb5789eae58ca9e1e9ee26f3', 2.82, 0.250, 'ROLLING_LIVE', 0.32, 'NORMAL', -0.81, -1.3886, 8.00, 'NORMAL', 151.6, 'OK'),
+(162, 'SHP-006', 'STG-04', 'FLT-05', 'RUL-01', 'WEB-SIMULATOR', '2026-12-26 21:02:13', 2.54, 91.40, 'CLOSED', '152284d1d96149c73753a98086c022487201a77d86d6046af3502c0bc5ed82e1', 'a9ebd91b1e9a5d24823f024ee97091f3617fc14df899e7285fff8284a8798562', 2.64, 0.250, 'ROLLING_LIVE', 0.40, 'NORMAL', -1.01, -1.7314, 8.40, 'NORMAL', 155.9, 'OK'),
+(163, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-28 23:45:44', 4.50, 84.00, 'CLOSED', '89778ad4f531ea30f92d60ff8b45551a48f23ea9ff2faf3a9ea6e1632e7e0e16', '906b7c9439af6b73fe13bb2dab3707edc752ee8a539ef52415ccc1e1c8aa0fdf', 2.68, 0.250, 'ROLLING_LIVE', 7.28, 'ANOMALY', 1.93, NULL, -7.30, 'NORMAL', 118.8, 'EARLY_WARNING'),
+(164, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-28 23:46:22', 4.50, 93.40, 'CLOSED', '906b7c9439af6b73fe13bb2dab3707edc752ee8a539ef52415ccc1e1c8aa0fdf', '1b5793ef0ac80e6be3704430870616dd7d85049f485affa088d1b5a9469fb0d2', 2.68, 0.250, 'ROLLING_LIVE', 7.28, 'ANOMALY', 0.00, 0.0000, 9.40, 'NORMAL', 118.8, 'EARLY_WARNING'),
+(165, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-28 23:46:59', 29.90, 87.00, 'CLOSED', '1b5793ef0ac80e6be3704430870616dd7d85049f485affa088d1b5a9469fb0d2', '4c7bfbf0efe588386f41ba9e363d874b60a147ab96a0185c7976013aeb3d2122', 2.68, 0.250, 'ROLLING_LIVE', 108.88, 'ANOMALY', 25.40, 41.1892, -6.40, 'PHYSICS_TAMPER', 3.5, 'TAMPER_ALERT'),
+(166, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-28 23:47:36', 30.30, 88.50, 'CLOSED', '4c7bfbf0efe588386f41ba9e363d874b60a147ab96a0185c7976013aeb3d2122', '4d028b32da16171f50eb41805087e3ff96be95dcec66f26c9b64f2feb78cd1cd', 2.68, 0.250, 'ROLLING_LIVE', 110.48, 'ANOMALY', 0.40, 0.6486, 1.50, 'NORMAL', 3.3, 'HACCP_BREACH'),
+(167, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-28 23:48:13', 30.80, 87.00, 'CLOSED', '4d028b32da16171f50eb41805087e3ff96be95dcec66f26c9b64f2feb78cd1cd', '02d523139e94786aae59b7bf40304a1e0aa9af38f89b16b9c2b7f7c83cf5628e', 2.68, 0.250, 'ROLLING_LIVE', 112.48, 'ANOMALY', 0.50, 0.8108, -1.50, 'NORMAL', 3.1, 'HACCP_BREACH'),
+(168, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-28 23:48:50', 30.80, 86.90, 'CLOSED', '02d523139e94786aae59b7bf40304a1e0aa9af38f89b16b9c2b7f7c83cf5628e', 'dd0bacaeae14e6197192dbfe95b393129f17689ce723e53318ac796186652ed3', 2.68, 0.250, 'ROLLING_LIVE', 112.48, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 3.1, 'HACCP_BREACH'),
+(169, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-28 23:49:26', 30.60, 86.10, 'CLOSED', 'dd0bacaeae14e6197192dbfe95b393129f17689ce723e53318ac796186652ed3', '952b7a4d0f546a1f21ed114ce59b67b41624022e242064477734877423ff2804', 2.68, 0.250, 'ROLLING_LIVE', 111.68, 'ANOMALY', -0.20, -0.3333, -0.80, 'NORMAL', 3.2, 'HACCP_BREACH'),
+(170, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-28 23:50:03', 30.30, 86.80, 'CLOSED', '952b7a4d0f546a1f21ed114ce59b67b41624022e242064477734877423ff2804', 'a8a79880a0cb11ee71c6d1678abd4520aa21648d789c33ffaa02714e9b9209ae', 2.68, 0.250, 'ROLLING_LIVE', 110.48, 'ANOMALY', -0.30, -0.4865, 0.70, 'NORMAL', 3.3, 'HACCP_BREACH'),
+(171, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-28 23:50:39', 4.50, 87.40, 'CLOSED', 'a8a79880a0cb11ee71c6d1678abd4520aa21648d789c33ffaa02714e9b9209ae', '38f4a6524845aace5907eea1b0a838453a38fd50b84245e10be427b1349a48c2', 2.68, 0.250, 'ROLLING_LIVE', 7.28, 'ANOMALY', -25.80, -43.0000, 0.60, 'NORMAL', 118.8, 'EARLY_WARNING'),
+(172, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:06:27', 1.90, 76.90, 'CLOSED', '38f4a6524845aace5907eea1b0a838453a38fd50b84245e10be427b1349a48c2', '3e03b3cf1840019c7edee5d8d4f93738643b3062ee982d6df34ad92d66eace3f', 2.68, 0.250, 'ROLLING_LIVE', 3.12, 'ANOMALY', -2.60, -0.0024, -10.50, 'NORMAL', 168.0, 'EARLY_WARNING'),
+(173, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:07:28', 1.90, 77.00, 'CLOSED', '3e03b3cf1840019c7edee5d8d4f93738643b3062ee982d6df34ad92d66eace3f', 'a39a90da770dbd0be90b81396aadfe210096d96225218939281b9bf345917ff8', 2.68, 0.250, 'ROLLING_LIVE', 3.12, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 168.0, 'EARLY_WARNING'),
+(174, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:09:12', 2.00, 77.10, 'CLOSED', 'a39a90da770dbd0be90b81396aadfe210096d96225218939281b9bf345917ff8', '88681d8142fdce4655193d60f543f854cd213199afb1737b0c651cce8207591c', 2.68, 0.250, 'ROLLING_LIVE', 2.72, 'ANOMALY', 0.10, 0.0577, 0.10, 'NORMAL', 168.0, 'EARLY_WARNING'),
+(175, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:09:49', 2.10, 77.20, 'CLOSED', '88681d8142fdce4655193d60f543f854cd213199afb1737b0c651cce8207591c', 'bdd6a402b8d98eb42c2cf4958efd7c47dfd1146ec3357909cdf50aec8f5250c0', 2.68, 0.250, 'ROLLING_LIVE', 2.32, 'NORMAL', 0.10, 0.1622, 0.10, 'NORMAL', 165.7, 'OK'),
+(176, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:10:25', 2.10, 77.30, 'CLOSED', 'bdd6a402b8d98eb42c2cf4958efd7c47dfd1146ec3357909cdf50aec8f5250c0', 'fa7c900301029d4d2474b29305ee116dc7e980b56fa318820505fcafc60f3a82', 2.68, 0.250, 'ROLLING_LIVE', 2.32, 'NORMAL', 0.00, 0.0000, 0.10, 'NORMAL', 165.7, 'OK'),
+(177, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:11:01', 2.20, 77.30, 'CLOSED', 'fa7c900301029d4d2474b29305ee116dc7e980b56fa318820505fcafc60f3a82', 'f94fdd07693770edc297b0d205f5fcb773d5728aa9399a35e3f4b5dee9663fb1', 2.66, 0.250, 'ROLLING_LIVE', 1.84, 'NORMAL', 0.10, 0.1667, 0.00, 'NORMAL', 163.4, 'OK'),
+(178, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:11:38', 2.30, 77.30, 'CLOSED', 'f94fdd07693770edc297b0d205f5fcb773d5728aa9399a35e3f4b5dee9663fb1', '823b68c23cd4391cc4a60c1e640cea4fd8ff8f3e8008c7f81c2328ed97344b69', 2.64, 0.271, 'ROLLING_LIVE', 1.25, 'NORMAL', 0.10, 0.1622, 0.00, 'NORMAL', 161.2, 'OK'),
+(179, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:12:14', 2.30, 77.30, 'CLOSED', '823b68c23cd4391cc4a60c1e640cea4fd8ff8f3e8008c7f81c2328ed97344b69', '0d7485b12c3ddcf6de0eb1c7d967bf7dc3a5f3ea7704326a0f5b494ac8726431', 2.63, 0.278, 'ROLLING_LIVE', 1.19, 'NORMAL', 0.00, 0.0000, 0.00, 'NORMAL', 161.2, 'OK'),
+(180, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:12:51', 2.40, 77.30, 'CLOSED', '0d7485b12c3ddcf6de0eb1c7d967bf7dc3a5f3ea7704326a0f5b494ac8726431', '8977c4d61ee9f5a23b305515d85e1157f0141aa7152574cfec3cbede14704711', 2.62, 0.287, 'ROLLING_LIVE', 0.77, 'NORMAL', 0.10, 0.1622, 0.00, 'NORMAL', 158.9, 'OK'),
+(181, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:13:28', 2.50, 77.30, 'CLOSED', '8977c4d61ee9f5a23b305515d85e1157f0141aa7152574cfec3cbede14704711', '41d93b17a2fec0e7113046439b571884720ada3b3d5e70dcb8cbd5e32f471fc3', 2.61, 0.291, 'ROLLING_LIVE', 0.38, 'NORMAL', 0.10, 0.1622, 0.00, 'NORMAL', 156.7, 'OK'),
+(182, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:14:04', 2.50, 77.30, 'CLOSED', '41d93b17a2fec0e7113046439b571884720ada3b3d5e70dcb8cbd5e32f471fc3', '560ee7f4eff3e529370d0fd5eefaecb6f260ebeab3b9513fbcec6e859f0a59c3', 2.61, 0.292, 'ROLLING_LIVE', 0.38, 'NORMAL', 0.00, 0.0000, 0.00, 'NORMAL', 156.7, 'OK'),
+(183, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:14:41', 2.60, 77.20, 'CLOSED', '560ee7f4eff3e529370d0fd5eefaecb6f260ebeab3b9513fbcec6e859f0a59c3', 'fb9fd6f5849ab14e1d850e28f58419029a8efc2cbddd974bd0cf894b25b4cb75', 2.60, 0.293, 'ROLLING_LIVE', 0.00, 'NORMAL', 0.10, 0.1622, -0.10, 'NORMAL', 154.6, 'OK'),
+(184, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:15:18', 2.70, 77.10, 'CLOSED', 'fb9fd6f5849ab14e1d850e28f58419029a8efc2cbddd974bd0cf894b25b4cb75', '393c4075fc84a835119d0e155d4c631bcf594f3592105485a4b5a6ce95ed50eb', 2.60, 0.293, 'ROLLING_LIVE', 0.34, 'NORMAL', 0.10, 0.1622, -0.10, 'NORMAL', 152.5, 'OK'),
+(185, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:15:54', 2.80, 77.80, 'CLOSED', '393c4075fc84a835119d0e155d4c631bcf594f3592105485a4b5a6ce95ed50eb', 'c18ee1f9b37f5a9094289653a0a06f5c639bfae93e5fefc80b5dbd0476449d5e', 2.59, 0.289, 'ROLLING_LIVE', 0.73, 'NORMAL', 0.10, 0.1667, 0.70, 'NORMAL', 150.4, 'OK'),
+(186, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:16:30', 2.80, 77.80, 'CLOSED', 'c18ee1f9b37f5a9094289653a0a06f5c639bfae93e5fefc80b5dbd0476449d5e', '4c367d7c33a82825b78bc85f87b7dccf7c29f59450b274c078e99acf677ca6ab', 2.59, 0.287, 'ROLLING_LIVE', 0.73, 'NORMAL', 0.00, 0.0000, 0.00, 'NORMAL', 150.4, 'OK'),
+(187, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 18:17:06', 2.80, 77.80, 'CLOSED', '4c367d7c33a82825b78bc85f87b7dccf7c29f59450b274c078e99acf677ca6ab', '5fd23501c3ffc9cd92d8b1dd10e9bb525952164aa1a8ab97ce0536c0a8202353', 2.59, 0.285, 'ROLLING_LIVE', 0.74, 'NORMAL', 0.00, 0.0000, 0.00, 'NORMAL', 150.4, 'OK'),
+(188, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:48:48', 4.70, 81.60, 'CLOSED', '5fd23501c3ffc9cd92d8b1dd10e9bb525952164aa1a8ab97ce0536c0a8202353', 'd1f2ba27f5f0aee5256dfcd6afc00450937227c4f66b04f69ceb011eebd78f14', 2.59, 0.286, 'ROLLING_LIVE', 7.38, 'ANOMALY', 1.90, 0.0207, 3.80, 'NORMAL', 115.5, 'EARLY_WARNING'),
+(189, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:49:25', 4.70, 81.60, 'CLOSED', 'd1f2ba27f5f0aee5256dfcd6afc00450937227c4f66b04f69ceb011eebd78f14', '7f09ecfd7fb4eebf5a6f76cd9ab2a06838911736c056fb11c370461b09ae8e19', 2.59, 0.286, 'ROLLING_LIVE', 7.38, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 115.5, 'EARLY_WARNING'),
+(190, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:50:02', 4.70, 81.70, 'CLOSED', '7f09ecfd7fb4eebf5a6f76cd9ab2a06838911736c056fb11c370461b09ae8e19', 'bd625c2d4b47a32653f32a8f2ebd5bd187e3a9f610506a7004d4a95be0498010', 2.59, 0.286, 'ROLLING_LIVE', 7.38, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 115.5, 'EARLY_WARNING'),
+(191, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:50:38', 4.70, 81.70, 'CLOSED', 'bd625c2d4b47a32653f32a8f2ebd5bd187e3a9f610506a7004d4a95be0498010', '906d42af60a4f520e87dba70bc42dacee49ffd823d3f439eff55f59f428fe42d', 2.59, 0.286, 'ROLLING_LIVE', 7.38, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 115.5, 'EARLY_WARNING'),
+(192, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:51:18', 4.70, 81.70, 'CLOSED', '906d42af60a4f520e87dba70bc42dacee49ffd823d3f439eff55f59f428fe42d', 'e8f4e9bfc089033b8eb321543d12bcc1927779fe2fbc0d8525d93b8b8285ef57', 2.59, 0.286, 'ROLLING_LIVE', 7.38, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 115.5, 'EARLY_WARNING'),
+(193, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:51:56', 4.70, 81.70, 'CLOSED', 'e8f4e9bfc089033b8eb321543d12bcc1927779fe2fbc0d8525d93b8b8285ef57', 'b727806c39c02d920b759b32b221b67333bcd6e0f560194873584e77e9d37d31', 2.59, 0.286, 'ROLLING_LIVE', 7.38, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 115.5, 'EARLY_WARNING'),
+(194, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:52:38', 4.70, 81.70, 'CLOSED', 'b727806c39c02d920b759b32b221b67333bcd6e0f560194873584e77e9d37d31', 'bee59e54215865ca7a7ac48390859a690b11654778f3a9e355bb8500fe1ef6c0', 2.59, 0.286, 'ROLLING_LIVE', 7.38, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 115.5, 'EARLY_WARNING'),
+(195, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:53:15', 4.70, 81.80, 'CLOSED', 'bee59e54215865ca7a7ac48390859a690b11654778f3a9e355bb8500fe1ef6c0', '717a02578243a1d8dba85612a88141e769dcb2715fb357df2be3a86cb41c45dc', 2.59, 0.286, 'ROLLING_LIVE', 7.38, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 115.5, 'EARLY_WARNING'),
+(196, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:53:52', 4.70, 81.80, 'CLOSED', '717a02578243a1d8dba85612a88141e769dcb2715fb357df2be3a86cb41c45dc', '854debcabf9929182ea6ed335081d1f5a70d745fd4eb4b3009bda6f401fadfb5', 2.59, 0.286, 'ROLLING_LIVE', 7.38, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 115.5, 'EARLY_WARNING'),
+(197, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:54:28', 4.70, 81.90, 'CLOSED', '854debcabf9929182ea6ed335081d1f5a70d745fd4eb4b3009bda6f401fadfb5', '105a20f8b5c128e8d7f44879de5f4407d6534881d5fbe67a2f5f41e283e4e66a', 2.59, 0.286, 'ROLLING_LIVE', 7.38, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 115.5, 'EARLY_WARNING'),
+(198, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:55:05', 4.70, 81.80, 'CLOSED', '105a20f8b5c128e8d7f44879de5f4407d6534881d5fbe67a2f5f41e283e4e66a', 'e51e61d44da1cc7f4224b7a81ad4a6bc95d674985e1cd518b216ceef31877cc1', 2.59, 0.286, 'ROLLING_LIVE', 7.38, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 115.5, 'EARLY_WARNING'),
+(199, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:55:41', 4.80, 81.80, 'CLOSED', 'e51e61d44da1cc7f4224b7a81ad4a6bc95d674985e1cd518b216ceef31877cc1', '2beb336e61f901e2e2b956e7e7286b41e2a20f727229e4275e1a1a7438f800fd', 2.59, 0.286, 'ROLLING_LIVE', 7.73, 'ANOMALY', 0.10, 0.1667, 0.00, 'NORMAL', 114.0, 'EARLY_WARNING'),
+(200, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:56:18', 4.80, 81.70, 'CLOSED', '2beb336e61f901e2e2b956e7e7286b41e2a20f727229e4275e1a1a7438f800fd', '4de4ff0e64a54c29e6d9dbb36cb5c7e3cef556c5d5a658cee43c42d44fe0f9a3', 2.59, 0.286, 'ROLLING_LIVE', 7.73, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 114.0, 'EARLY_WARNING'),
+(201, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:56:55', 4.80, 81.80, 'CLOSED', '4de4ff0e64a54c29e6d9dbb36cb5c7e3cef556c5d5a658cee43c42d44fe0f9a3', 'f138b45d269818fba2d15dc7358dab484549b7af80e262ff91d0f39a1a4dacd2', 2.59, 0.286, 'ROLLING_LIVE', 7.73, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 114.0, 'EARLY_WARNING'),
+(202, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 19:57:31', 6.80, 81.70, 'CLOSED', 'f138b45d269818fba2d15dc7358dab484549b7af80e262ff91d0f39a1a4dacd2', '1dbe8d223e4ec425c4ed28cf286834cb3b5da424440c98b0c4400c7f8a5d4cb1', 2.59, 0.286, 'ROLLING_LIVE', 14.72, 'ANOMALY', 2.00, 3.3333, -0.10, 'NORMAL', 86.4, 'HACCP_BREACH'),
+(203, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:58:08', 4.90, 81.70, 'CLOSED', '1dbe8d223e4ec425c4ed28cf286834cb3b5da424440c98b0c4400c7f8a5d4cb1', 'd826cbdf6f060aa6c61494e132f76910bc470e74c228b1a3e38f04bdd761b252', 2.59, 0.286, 'ROLLING_LIVE', 8.08, 'ANOMALY', -1.90, -3.0811, 0.00, 'NORMAL', 112.4, 'EARLY_WARNING'),
+(204, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 19:58:45', 5.00, 81.60, 'CLOSED', 'd826cbdf6f060aa6c61494e132f76910bc470e74c228b1a3e38f04bdd761b252', 'b7733e87e4928f9305d311f8bb259e040ed5273fe6a1d922c90a736ba85fb5fe', 2.59, 0.286, 'ROLLING_LIVE', 8.43, 'ANOMALY', 0.10, 0.1622, -0.10, 'NORMAL', 110.8, 'EARLY_WARNING'),
+(205, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 19:59:21', 6.80, 81.50, 'CLOSED', 'b7733e87e4928f9305d311f8bb259e040ed5273fe6a1d922c90a736ba85fb5fe', '26e573c11c8a2107021097077307ede54cee4d889eaf9b95a3f9313c51131aa4', 2.59, 0.286, 'ROLLING_LIVE', 14.72, 'ANOMALY', 1.80, 3.0000, -0.10, 'NORMAL', 86.4, 'HACCP_BREACH'),
+(206, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 19:59:44', 6.80, 81.50, 'CLOSED', '26e573c11c8a2107021097077307ede54cee4d889eaf9b95a3f9313c51131aa4', '758d205fb6644703f4595f89fceac49bb1134fe501b11a6824f7698050d1d6b0', 2.59, 0.286, 'ROLLING_LIVE', 14.72, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 86.4, 'HACCP_BREACH'),
+(207, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:00:19', 6.80, 81.40, 'CLOSED', '758d205fb6644703f4595f89fceac49bb1134fe501b11a6824f7698050d1d6b0', '4430b0ebdf99ccb8bcc94a91c077cc3c4160833aae129653b2de2d08e708ffdd', 2.59, 0.286, 'ROLLING_LIVE', 14.72, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 86.4, 'HACCP_BREACH'),
+(208, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:00:55', 6.80, 81.30, 'CLOSED', '4430b0ebdf99ccb8bcc94a91c077cc3c4160833aae129653b2de2d08e708ffdd', 'd56f7df80a9fe7caa0ce63c3e5699917bc2c7d26a638eef6259ec03db0535ac0', 2.59, 0.286, 'ROLLING_LIVE', 14.72, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 86.4, 'HACCP_BREACH'),
+(209, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:01:31', 6.80, 81.20, 'CLOSED', 'd56f7df80a9fe7caa0ce63c3e5699917bc2c7d26a638eef6259ec03db0535ac0', '583b72fd4e0562b2031feb92f25a9d51ff0d430c4f6301cfd16d7d48d3a40d26', 2.59, 0.286, 'ROLLING_LIVE', 14.72, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 86.4, 'HACCP_BREACH'),
+(210, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:02:08', 6.80, 81.10, 'CLOSED', '583b72fd4e0562b2031feb92f25a9d51ff0d430c4f6301cfd16d7d48d3a40d26', 'b70f1b8d9b7dc8fc9253e44b94341a9a3dede3fd64dd95453fd53f1503c5d28b', 2.59, 0.286, 'ROLLING_LIVE', 14.72, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 86.4, 'HACCP_BREACH'),
+(211, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:02:45', 6.80, 81.10, 'CLOSED', 'b70f1b8d9b7dc8fc9253e44b94341a9a3dede3fd64dd95453fd53f1503c5d28b', 'f1afc52871c191604e2e4d1971a3d3c5fa24938d57b2423bf7af28d333ef2495', 2.59, 0.286, 'ROLLING_LIVE', 14.72, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 86.4, 'HACCP_BREACH'),
+(212, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:03:52', 6.80, 81.00, 'CLOSED', 'f1afc52871c191604e2e4d1971a3d3c5fa24938d57b2423bf7af28d333ef2495', '892702701ab7b42d4efae1485486b6032f2978b277ea9494831dee02bed455fb', 2.59, 0.286, 'ROLLING_LIVE', 14.72, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 86.4, 'HACCP_BREACH'),
+(213, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:04:29', 6.80, 81.00, 'CLOSED', '892702701ab7b42d4efae1485486b6032f2978b277ea9494831dee02bed455fb', '662c447a74802f8d9b1b546b141ddca8ac6eb02287cb8dda43bb036991305f2a', 2.59, 0.286, 'ROLLING_LIVE', 14.72, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 86.4, 'HACCP_BREACH'),
+(214, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:05:06', 6.80, 81.40, 'CLOSED', '662c447a74802f8d9b1b546b141ddca8ac6eb02287cb8dda43bb036991305f2a', '8ed7b3f4568cc762edad6bc4c22acbfe7f9e4a052ba8cc9dc166a2954281c50e', 2.59, 0.286, 'ROLLING_LIVE', 14.72, 'ANOMALY', 0.00, 0.0000, 0.40, 'NORMAL', 86.4, 'HACCP_BREACH'),
+(215, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:05:42', 5.90, 89.00, 'CLOSED', '8ed7b3f4568cc762edad6bc4c22acbfe7f9e4a052ba8cc9dc166a2954281c50e', '35e245df0e2bbaadbf6480667d105115b70bd51bc7ef23559e7f8a4c190c1f92', 2.59, 0.286, 'ROLLING_LIVE', 11.57, 'ANOMALY', -0.90, -1.5000, 7.60, 'NORMAL', 97.8, 'HACCP_BREACH'),
+(216, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:06:48', 6.10, 86.10, 'CLOSED', '35e245df0e2bbaadbf6480667d105115b70bd51bc7ef23559e7f8a4c190c1f92', 'ce690d1812f60a9b24685d7ed126be81fe5afbfeabfaf75b0b6ada210d142093', 2.59, 0.286, 'ROLLING_LIVE', 12.27, 'ANOMALY', 0.20, 0.1818, -2.90, 'NORMAL', 95.2, 'HACCP_BREACH'),
+(217, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:07:25', 5.90, 85.00, 'CLOSED', 'ce690d1812f60a9b24685d7ed126be81fe5afbfeabfaf75b0b6ada210d142093', '75ddb2f8b514f5ee36fb6e9599d9b37d842e6522da0c4146686b0d488f89c3b3', 2.59, 0.286, 'ROLLING_LIVE', 11.57, 'ANOMALY', -0.20, -0.3243, -1.10, 'NORMAL', 97.8, 'HACCP_BREACH'),
+(218, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:08:01', 5.60, 84.30, 'CLOSED', '75ddb2f8b514f5ee36fb6e9599d9b37d842e6522da0c4146686b0d488f89c3b3', '35ed7c1f185110419a83c91028681016bf8433ff500339badb3c643a61bfed04', 2.59, 0.286, 'ROLLING_LIVE', 10.52, 'ANOMALY', -0.30, -0.5000, -0.70, 'NORMAL', 102.0, 'HACCP_BREACH'),
+(219, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:08:38', 5.30, 83.50, 'CLOSED', '35ed7c1f185110419a83c91028681016bf8433ff500339badb3c643a61bfed04', '1a2673476a8f719f1edbad5ce6659263f418af0c032a5f5ff2a030f2bfdab05e', 2.59, 0.286, 'ROLLING_LIVE', 9.48, 'ANOMALY', -0.30, -0.4865, -0.80, 'NORMAL', 106.3, 'HACCP_BREACH'),
+(220, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:09:15', 5.00, 83.70, 'CLOSED', '1a2673476a8f719f1edbad5ce6659263f418af0c032a5f5ff2a030f2bfdab05e', 'fcc8632c5a3587608f4d25684a5109864ad923e6e7a1a7c8668b4ed8eec2ef6e', 2.59, 0.286, 'ROLLING_LIVE', 8.43, 'ANOMALY', -0.30, -0.4865, 0.20, 'NORMAL', 110.8, 'EARLY_WARNING'),
+(221, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:09:51', 4.80, 83.90, 'CLOSED', 'fcc8632c5a3587608f4d25684a5109864ad923e6e7a1a7c8668b4ed8eec2ef6e', '1fb23c7ccca4976c7d65c500cb1eeff3cf9fcffb4fc796fe62e03163907009f2', 2.59, 0.286, 'ROLLING_LIVE', 7.73, 'ANOMALY', -0.20, -0.3333, 0.20, 'NORMAL', 114.0, 'EARLY_WARNING'),
+(222, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:10:28', 4.50, 84.20, 'CLOSED', '1fb23c7ccca4976c7d65c500cb1eeff3cf9fcffb4fc796fe62e03163907009f2', 'd7c245072465df4dcb1337289444436bd189918475caa8b7fce17a4691c08f50', 2.59, 0.286, 'ROLLING_LIVE', 6.68, 'ANOMALY', -0.30, -0.4865, 0.30, 'NORMAL', 118.8, 'EARLY_WARNING'),
+(223, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:11:04', 4.30, 84.50, 'CLOSED', 'd7c245072465df4dcb1337289444436bd189918475caa8b7fce17a4691c08f50', 'b74b27f03f22b1511c331c78affb67efbbaaf0a47b9fa99aa3040d3bfa5c42fc', 2.59, 0.286, 'ROLLING_LIVE', 5.98, 'ANOMALY', -0.20, -0.3333, 0.30, 'NORMAL', 122.1, 'EARLY_WARNING'),
+(224, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:11:41', 4.20, 84.80, 'CLOSED', 'b74b27f03f22b1511c331c78affb67efbbaaf0a47b9fa99aa3040d3bfa5c42fc', '53ff91c162344b9f78123570022f3dccfc8eae11819d4004253bb1245782374e', 2.59, 0.286, 'ROLLING_LIVE', 5.63, 'ANOMALY', -0.10, -0.1622, 0.30, 'NORMAL', 123.8, 'EARLY_WARNING'),
+(225, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:12:18', 4.00, 85.10, 'CLOSED', '53ff91c162344b9f78123570022f3dccfc8eae11819d4004253bb1245782374e', 'b9c871d0475c32661ca6ecc3b704887e52c220aa11ed10b878e564dad9cf7749', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', -0.20, -0.3243, 0.30, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(226, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:12:54', 3.90, 85.40, 'CLOSED', 'b9c871d0475c32661ca6ecc3b704887e52c220aa11ed10b878e564dad9cf7749', '4e44570fd2922bd715280fed32a6371d92b81427bc29b7cacaad633603b3c6e6', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', -0.10, -0.1667, 0.30, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(227, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:13:31', 3.80, 85.70, 'CLOSED', '4e44570fd2922bd715280fed32a6371d92b81427bc29b7cacaad633603b3c6e6', 'c0f2ecefbdcda6b2246ec6d725557370b2f7b427006b7ea6b81b4d52c052ffc7', 2.59, 0.286, 'ROLLING_LIVE', 4.23, 'ANOMALY', -0.10, -0.1622, 0.30, 'NORMAL', 130.9, 'EARLY_WARNING'),
+(228, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:14:07', 5.60, 93.70, 'CLOSED', 'c0f2ecefbdcda6b2246ec6d725557370b2f7b427006b7ea6b81b4d52c052ffc7', '092dc0be7985dbbe1352f2988fdd60869d20943708eb2b772d311edfe32924c4', 2.59, 0.286, 'ROLLING_LIVE', 10.52, 'ANOMALY', 1.80, 3.0000, 8.00, 'NORMAL', 102.0, 'HACCP_BREACH'),
+(229, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:14:44', 5.70, 93.10, 'CLOSED', '092dc0be7985dbbe1352f2988fdd60869d20943708eb2b772d311edfe32924c4', '78c53c4ca09fb0cd2fc514f6b8366ddaaad7e6369964385fd4a32ebf3b7c155e', 2.59, 0.286, 'ROLLING_LIVE', 10.87, 'ANOMALY', 0.10, 0.1622, -0.60, 'NORMAL', 100.6, 'HACCP_BREACH'),
+(230, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:15:20', 5.40, 90.00, 'CLOSED', '78c53c4ca09fb0cd2fc514f6b8366ddaaad7e6369964385fd4a32ebf3b7c155e', 'c1ec3657578b4e6c292439e8da8e7e3a9a11d9644789d5256380004ce77fcc6f', 2.59, 0.286, 'ROLLING_LIVE', 9.83, 'ANOMALY', -0.30, -0.5000, -3.10, 'NORMAL', 104.9, 'HACCP_BREACH'),
+(231, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-03', 'M5STICK-S3-01', '2026-12-29 20:15:57', 5.10, 88.50, 'CLOSED', 'c1ec3657578b4e6c292439e8da8e7e3a9a11d9644789d5256380004ce77fcc6f', '92dd106f8530cc19d021d2338f4bd2b1b2e2f8b57dadc219899b9c1ef7de3b96', 2.59, 0.286, 'ROLLING_LIVE', 8.78, 'ANOMALY', -0.30, -0.4865, -1.50, 'NORMAL', 109.3, 'HACCP_BREACH'),
+(232, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:16:33', 4.90, 87.30, 'CLOSED', '92dd106f8530cc19d021d2338f4bd2b1b2e2f8b57dadc219899b9c1ef7de3b96', '81fe0ae5e4e2038ba8af506a5496027bcf3a631823a5d8e738f29b8d407b1080', 2.59, 0.286, 'ROLLING_LIVE', 8.08, 'ANOMALY', -0.20, -0.3333, -1.20, 'NORMAL', 112.4, 'EARLY_WARNING'),
+(233, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:17:10', 4.70, 86.60, 'CLOSED', '81fe0ae5e4e2038ba8af506a5496027bcf3a631823a5d8e738f29b8d407b1080', '85d8a753fd5d8fc14763999d478178ef03564c82dd3b68d0657a7f477eb1a86e', 2.59, 0.286, 'ROLLING_LIVE', 7.38, 'ANOMALY', -0.20, -0.3243, -0.70, 'NORMAL', 115.5, 'EARLY_WARNING'),
+(234, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:17:48', 4.60, 86.20, 'CLOSED', '85d8a753fd5d8fc14763999d478178ef03564c82dd3b68d0657a7f477eb1a86e', '7d1e1633f67fe876c1ccb7ef1218ed5fa849ffdc4de20ca5e8ce39876f770186', 2.59, 0.286, 'ROLLING_LIVE', 7.03, 'ANOMALY', -0.10, -0.1579, -0.40, 'NORMAL', 117.2, 'EARLY_WARNING'),
+(235, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:18:24', 4.50, 86.10, 'CLOSED', '7d1e1633f67fe876c1ccb7ef1218ed5fa849ffdc4de20ca5e8ce39876f770186', '17f33659b1db64c33a4b1f04ecf39d8f6f7bf2449d792870c2b3db11be13287a', 2.59, 0.286, 'ROLLING_LIVE', 6.68, 'ANOMALY', -0.10, -0.1667, -0.10, 'NORMAL', 118.8, 'EARLY_WARNING'),
+(236, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:19:00', 4.40, 86.10, 'CLOSED', '17f33659b1db64c33a4b1f04ecf39d8f6f7bf2449d792870c2b3db11be13287a', 'e0b7967b314f20839a142c1017d16305a09735ec45dc4e5434a9e812d96154cc', 2.59, 0.286, 'ROLLING_LIVE', 6.33, 'ANOMALY', -0.10, -0.1667, 0.00, 'NORMAL', 120.5, 'EARLY_WARNING'),
+(237, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:19:37', 4.30, 86.00, 'CLOSED', 'e0b7967b314f20839a142c1017d16305a09735ec45dc4e5434a9e812d96154cc', '82ac83ce12661135e60e48352a39a04f1e20e515b8f4e1d8922fc347c58e3b39', 2.59, 0.286, 'ROLLING_LIVE', 5.98, 'ANOMALY', -0.10, -0.1622, -0.10, 'NORMAL', 122.1, 'EARLY_WARNING'),
+(238, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:20:13', 4.30, 86.10, 'CLOSED', '82ac83ce12661135e60e48352a39a04f1e20e515b8f4e1d8922fc347c58e3b39', '25dd67c6aa88d2bd04ced24e63a86a33a5f13f5c4f75e182f6f0f7477ed6e65b', 2.59, 0.286, 'ROLLING_LIVE', 5.98, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 122.1, 'EARLY_WARNING'),
+(239, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:20:50', 4.30, 86.10, 'CLOSED', '25dd67c6aa88d2bd04ced24e63a86a33a5f13f5c4f75e182f6f0f7477ed6e65b', '81cbafe6a755465923b28910424de871b0dc5242384374937158d87379852c3e', 2.59, 0.286, 'ROLLING_LIVE', 5.98, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 122.1, 'EARLY_WARNING'),
+(240, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:21:26', 4.20, 86.20, 'CLOSED', '81cbafe6a755465923b28910424de871b0dc5242384374937158d87379852c3e', '8fa67d3b6412bcf2dc63447ae7f8280e39a0aa6d26647dff1af2d46e2dda1653', 2.59, 0.286, 'ROLLING_LIVE', 5.63, 'ANOMALY', -0.10, -0.1667, 0.10, 'NORMAL', 123.8, 'EARLY_WARNING'),
+(241, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:22:03', 4.20, 86.20, 'CLOSED', '8fa67d3b6412bcf2dc63447ae7f8280e39a0aa6d26647dff1af2d46e2dda1653', '5704681a9dc71dca7a586c6c8c8bbfd0b865ecae0c1ceeaaebeeeab48779241b', 2.59, 0.286, 'ROLLING_LIVE', 5.63, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 123.8, 'EARLY_WARNING'),
+(242, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:22:40', 4.10, 86.30, 'CLOSED', '5704681a9dc71dca7a586c6c8c8bbfd0b865ecae0c1ceeaaebeeeab48779241b', 'ee8d83c8a061dde49bc6404a7e12c68ee97d8ff311856028bcaeb1cf3845cf3d', 2.59, 0.286, 'ROLLING_LIVE', 5.28, 'ANOMALY', -0.10, -0.1622, 0.10, 'NORMAL', 125.6, 'EARLY_WARNING'),
+(243, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:23:17', 4.10, 86.30, 'CLOSED', 'ee8d83c8a061dde49bc6404a7e12c68ee97d8ff311856028bcaeb1cf3845cf3d', 'cfdeac873bb26b707ce9c85a6ef84696255e0730cb1594c481f70b032b73fcb9', 2.59, 0.286, 'ROLLING_LIVE', 5.28, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 125.6, 'EARLY_WARNING'),
+(244, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:23:53', 4.10, 86.30, 'CLOSED', 'cfdeac873bb26b707ce9c85a6ef84696255e0730cb1594c481f70b032b73fcb9', 'eae0c5f2608bf7e8cb731d367ef482d594c2779517623680b3e375c9e266e1d2', 2.59, 0.286, 'ROLLING_LIVE', 5.28, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 125.6, 'EARLY_WARNING'),
+(245, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:24:29', 4.10, 86.40, 'CLOSED', 'eae0c5f2608bf7e8cb731d367ef482d594c2779517623680b3e375c9e266e1d2', '956caec8af458e82c404ccf44a5934d25e4451ef68f6d2f257f706a6a787f508', 2.59, 0.286, 'ROLLING_LIVE', 5.28, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 125.6, 'EARLY_WARNING'),
+(246, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:25:07', 4.00, 86.40, 'CLOSED', '956caec8af458e82c404ccf44a5934d25e4451ef68f6d2f257f706a6a787f508', 'a8444c8d35038c3d7b5e37c9104d4e09f936517dca1797491540707dc11b3aa1', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', -0.10, -0.1579, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(247, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:25:43', 4.00, 86.40, 'CLOSED', 'a8444c8d35038c3d7b5e37c9104d4e09f936517dca1797491540707dc11b3aa1', 'c4e0234ead5967d2a67258f96bf9c67b0be68093edd61527e16a919050949bf0', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(248, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:26:20', 4.00, 86.50, 'CLOSED', 'c4e0234ead5967d2a67258f96bf9c67b0be68093edd61527e16a919050949bf0', 'db645dad5cba691ee5821780a82a896e4f5c26a82d254f64c0148c6811497732', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(249, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:26:56', 4.00, 86.50, 'CLOSED', 'db645dad5cba691ee5821780a82a896e4f5c26a82d254f64c0148c6811497732', '5596cf2dab208afc2ef815cb5b0f3103a1d20eecac27c44dae1749a0e04d2450', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(250, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:27:33', 3.90, 86.50, 'CLOSED', '5596cf2dab208afc2ef815cb5b0f3103a1d20eecac27c44dae1749a0e04d2450', 'b6b976a44427da262b653307916e954e3239494a4ebc90fe623fb97a37f10d1e', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', -0.10, -0.1622, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(251, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:28:09', 3.90, 86.60, 'CLOSED', 'b6b976a44427da262b653307916e954e3239494a4ebc90fe623fb97a37f10d1e', '8110872fb1b7ee81ad9e7e13bd5143891a1a717b10519507872661c81493b465', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(252, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:28:46', 3.90, 86.60, 'CLOSED', '8110872fb1b7ee81ad9e7e13bd5143891a1a717b10519507872661c81493b465', '1a870999b4f384d8b8bc86991d2f58a03c729df66ab6028d8a526235eef16b42', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(253, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:29:22', 3.90, 86.70, 'CLOSED', '1a870999b4f384d8b8bc86991d2f58a03c729df66ab6028d8a526235eef16b42', '888650de83872bcd225a4365ef61d347704700981e94856f73d4b19da531e18f', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(254, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:29:58', 3.90, 86.60, 'CLOSED', '888650de83872bcd225a4365ef61d347704700981e94856f73d4b19da531e18f', 'ed209ea46185f953b1752cf845fcbc55acfe3a1148e57bf899c634c81d4ff4c7', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(255, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:30:35', 3.90, 86.70, 'CLOSED', 'ed209ea46185f953b1752cf845fcbc55acfe3a1148e57bf899c634c81d4ff4c7', 'aa6c0973db02e9708b19751ef368bfd63ce26cabe9847ae9e2341e9bbcbdadb4', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(256, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:31:11', 3.90, 86.70, 'CLOSED', 'aa6c0973db02e9708b19751ef368bfd63ce26cabe9847ae9e2341e9bbcbdadb4', '82606aace610dc6f60fd274aa47fc77c2e8cc8f4606859ac3b1ee41d974d67ed', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(257, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:31:48', 3.80, 86.70, 'CLOSED', '82606aace610dc6f60fd274aa47fc77c2e8cc8f4606859ac3b1ee41d974d67ed', 'a3fd3082077424f5802600a9351027530720344f392aba11e3dd2b1b21f12328', 2.59, 0.286, 'ROLLING_LIVE', 4.23, 'ANOMALY', -0.10, -0.1622, 0.00, 'NORMAL', 130.9, 'EARLY_WARNING'),
+(258, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:32:24', 3.80, 86.80, 'CLOSED', 'a3fd3082077424f5802600a9351027530720344f392aba11e3dd2b1b21f12328', 'f6aa2d881bcd8c2b30d18da8056ed5262d328c49e8b79cd8a7b380825d2a354c', 2.59, 0.286, 'ROLLING_LIVE', 4.23, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 130.9, 'EARLY_WARNING'),
+(259, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:33:00', 3.90, 86.80, 'CLOSED', 'f6aa2d881bcd8c2b30d18da8056ed5262d328c49e8b79cd8a7b380825d2a354c', '518ec5fb88205c322cd90c3d2d551167738347ddfd0122b1b7a6ceeee6ff61fd', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.10, 0.1667, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(260, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:33:37', 3.90, 86.80, 'CLOSED', '518ec5fb88205c322cd90c3d2d551167738347ddfd0122b1b7a6ceeee6ff61fd', '772cd47f213493f904e4b8f86ba5be05a5902f73cdd5f15e29d1d4d81d53ce87', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(261, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:34:16', 3.80, 86.90, 'CLOSED', '772cd47f213493f904e4b8f86ba5be05a5902f73cdd5f15e29d1d4d81d53ce87', '48986c6ec14aeca437379eb647f75dcd441759ab9b0327051c2940f9b0558205', 2.59, 0.286, 'ROLLING_LIVE', 4.23, 'ANOMALY', -0.10, -0.1538, 0.10, 'NORMAL', 130.9, 'EARLY_WARNING'),
+(262, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:34:53', 3.80, 86.90, 'CLOSED', '48986c6ec14aeca437379eb647f75dcd441759ab9b0327051c2940f9b0558205', '6eeb515a8b8d6c4a989c9eda9655874f26d9264d57d8d4b881c16c8380c86505', 2.59, 0.286, 'ROLLING_LIVE', 4.23, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 130.9, 'EARLY_WARNING'),
+(263, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:35:29', 3.90, 86.90, 'CLOSED', '6eeb515a8b8d6c4a989c9eda9655874f26d9264d57d8d4b881c16c8380c86505', '4eb6519551b95491f8d867dccc8f65114055f4e595a25a088cac8158047b0166', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.10, 0.1667, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(264, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:36:06', 3.90, 86.90, 'CLOSED', '4eb6519551b95491f8d867dccc8f65114055f4e595a25a088cac8158047b0166', '7a936bb4333a93981b3f6e9786a547f89fb528844571416709df9de7cb18f8c4', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(265, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:36:43', 3.90, 86.90, 'CLOSED', '7a936bb4333a93981b3f6e9786a547f89fb528844571416709df9de7cb18f8c4', '6aaac0aa44ee05e478c3436ddc983df00a5dfeb1498ced1d0cf7dea12126aa50', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(266, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:37:22', 3.90, 86.90, 'CLOSED', '6aaac0aa44ee05e478c3436ddc983df00a5dfeb1498ced1d0cf7dea12126aa50', '53916a155890d7f12a2ab3e631447d69e77114448e3e213545ea6ada587258f1', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(267, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:37:59', 3.90, 86.90, 'CLOSED', '53916a155890d7f12a2ab3e631447d69e77114448e3e213545ea6ada587258f1', '97f7e7ee356c4d2d32d951c2791f1b93432fa79cf4c404b720e1e01761ea5cc3', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(268, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:38:35', 3.90, 86.90, 'CLOSED', '97f7e7ee356c4d2d32d951c2791f1b93432fa79cf4c404b720e1e01761ea5cc3', 'a992e36182919cf51fa960977456b2bd8807445bdd0d7df13b88ed5ec7ab523a', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(269, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:39:12', 3.90, 86.90, 'CLOSED', 'a992e36182919cf51fa960977456b2bd8807445bdd0d7df13b88ed5ec7ab523a', 'f8176457bda16d273cac41e2d179e20812e24bc058d6039950809481f43234c6', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(270, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:39:48', 4.00, 86.90, 'CLOSED', 'f8176457bda16d273cac41e2d179e20812e24bc058d6039950809481f43234c6', '62e7233bda358e2b13409014a765811c8a8829dbc04ff1d01450acb388464c3d', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.10, 0.1667, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(271, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:40:24', 3.90, 86.90, 'CLOSED', '62e7233bda358e2b13409014a765811c8a8829dbc04ff1d01450acb388464c3d', '638acb2203f14cdb0b54c579402fde5e39cfee567e6402448ea33454a41eb450', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', -0.10, -0.1667, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(272, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:41:01', 4.00, 86.80, 'CLOSED', '638acb2203f14cdb0b54c579402fde5e39cfee567e6402448ea33454a41eb450', '230e1838a96dacee923e8cf3dfb0a374cb6e4c8fc2dc64a47bdeabd51b9d422f', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.10, 0.1622, -0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(273, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:41:37', 4.00, 86.80, 'CLOSED', '230e1838a96dacee923e8cf3dfb0a374cb6e4c8fc2dc64a47bdeabd51b9d422f', '897ee946dc9ea1ce5060acd1e976095cf90e4fbe35846de7a93fbfa49c0ab618', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(274, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:42:13', 4.00, 86.80, 'CLOSED', '897ee946dc9ea1ce5060acd1e976095cf90e4fbe35846de7a93fbfa49c0ab618', '405fb7f3a6d7c528bae621ecda415fa0e044945e283838ebfe9d183ac91b415e', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(275, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:42:50', 4.00, 86.70, 'CLOSED', '405fb7f3a6d7c528bae621ecda415fa0e044945e283838ebfe9d183ac91b415e', '549727121d233b1e56b12ceee1c8cfbf2cdd2992cdac50adbf2195c4573e5ff2', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(276, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:43:27', 4.00, 86.70, 'CLOSED', '549727121d233b1e56b12ceee1c8cfbf2cdd2992cdac50adbf2195c4573e5ff2', 'ad55a9125a6e28ee70ccbd88759ea1a38ed84c7b192e3ad4d3de9ec4591b8af6', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(277, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:44:03', 4.00, 86.60, 'CLOSED', 'ad55a9125a6e28ee70ccbd88759ea1a38ed84c7b192e3ad4d3de9ec4591b8af6', 'f7b0001f10c893dc53b6bd3989aa6ff69e39e7005f6bbdb0912c27b706da5e5f', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(278, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:44:40', 4.00, 86.60, 'CLOSED', 'f7b0001f10c893dc53b6bd3989aa6ff69e39e7005f6bbdb0912c27b706da5e5f', '5b1d8711471a75e9336465ab223ceec3ed6db09ff0636b80570cd8d95515b15b', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(279, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:45:16', 4.00, 86.60, 'CLOSED', '5b1d8711471a75e9336465ab223ceec3ed6db09ff0636b80570cd8d95515b15b', '3f36c0671d06e4ae8f061827cd8ec1761e4d93539f9f9d2e374dfc9893a5679d', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(280, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:45:53', 4.00, 86.60, 'CLOSED', '3f36c0671d06e4ae8f061827cd8ec1761e4d93539f9f9d2e374dfc9893a5679d', 'b058303ec3baa5e5e96e67292b1e5d1cdf8bc5467df5a47e5a36098bdbeb2d4e', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(281, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:46:28', 4.00, 86.60, 'CLOSED', 'b058303ec3baa5e5e96e67292b1e5d1cdf8bc5467df5a47e5a36098bdbeb2d4e', '4b22466780649c44c417ba5ef29e1efb52655ae1328e7f73c8d6cba37f8e527a', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(282, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:47:05', 3.90, 86.60, 'CLOSED', '4b22466780649c44c417ba5ef29e1efb52655ae1328e7f73c8d6cba37f8e527a', '9462de9102c9e89c307d8a8f0e0b3d7c8112a8a65b7e02bcded949dca918eb76', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', -0.10, -0.1622, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(283, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:47:41', 3.90, 86.60, 'CLOSED', '9462de9102c9e89c307d8a8f0e0b3d7c8112a8a65b7e02bcded949dca918eb76', 'be830da382fc2e8755ecc733dfc9efd7686a8b185c968c06710f3ecc757cbe57', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(284, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:48:18', 3.90, 86.60, 'CLOSED', 'be830da382fc2e8755ecc733dfc9efd7686a8b185c968c06710f3ecc757cbe57', '1a587516b18a63485cc12beb7b90834aad57a972112e527cae3547fb59dc31e8', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(285, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:48:54', 3.90, 86.60, 'CLOSED', '1a587516b18a63485cc12beb7b90834aad57a972112e527cae3547fb59dc31e8', '4caec1b05b5a6033e7fcbcd79cfdfa22916e9ff4ea0716bebd1fff621c8adaff', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(286, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:49:31', 3.90, 86.70, 'CLOSED', '4caec1b05b5a6033e7fcbcd79cfdfa22916e9ff4ea0716bebd1fff621c8adaff', '88b4218fc433300c1b81f3ef4fd67a7c07e0ce3f491fa5676f78c594c3eb6a1e', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(287, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:50:09', 3.90, 86.70, 'CLOSED', '88b4218fc433300c1b81f3ef4fd67a7c07e0ce3f491fa5676f78c594c3eb6a1e', 'cba4fcb0e73cf80d50f84314808a84561f5bc00d3038c0458e5a3395cd08a960', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(288, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:50:44', 3.90, 86.80, 'CLOSED', 'cba4fcb0e73cf80d50f84314808a84561f5bc00d3038c0458e5a3395cd08a960', '238bdd5355c8a04f7b9847075b52ee78d2dbfe9800ced98bceab5024d943233f', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(289, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:51:20', 3.90, 86.70, 'CLOSED', '238bdd5355c8a04f7b9847075b52ee78d2dbfe9800ced98bceab5024d943233f', 'a419531aaa553740bcda69034ce857e36d7976c4b7255f2fdfb9e16a080d9dd7', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(290, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:51:57', 3.90, 86.80, 'CLOSED', 'a419531aaa553740bcda69034ce857e36d7976c4b7255f2fdfb9e16a080d9dd7', '1047d491fbb49f4a514972ff92458c2a209124388b1bf97a57320f9198d078f0', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(291, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:52:34', 3.90, 86.80, 'CLOSED', '1047d491fbb49f4a514972ff92458c2a209124388b1bf97a57320f9198d078f0', '8b061f334877e04620f6ee3cc6dbb41d5f4db9fa283159b7c91b62f17ccc0462', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(292, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:53:10', 4.00, 86.80, 'CLOSED', '8b061f334877e04620f6ee3cc6dbb41d5f4db9fa283159b7c91b62f17ccc0462', '64156ca93c96684f6b67f1b0d5b85c468865c20b20e76ddd984fd12d5e9c264d', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.10, 0.1667, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING');
+INSERT INTO `fact_chain_telemetry` (`block_id`, `shipment_id`, `stage_id`, `fleet_id`, `rule_id`, `device_id`, `recorded_at`, `temp_c`, `humidity_rh`, `door_status`, `prev_hash`, `block_hash`, `prior_mean_c`, `prior_std_c`, `baseline_source`, `z_score`, `z_flag`, `delta_t_c`, `thermal_velocity_c_min`, `delta_rh`, `door_physics_flag`, `instant_q10_life_hrs`, `enhanced_alert_status`) VALUES
+(293, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:53:46', 3.90, 86.80, 'CLOSED', '64156ca93c96684f6b67f1b0d5b85c468865c20b20e76ddd984fd12d5e9c264d', 'd8ef5866ae2203ae1a311d9ffa08a3c77d15ed7158e160f7d08bdeeea1403c0a', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', -0.10, -0.1667, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(294, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:54:23', 4.00, 86.80, 'CLOSED', 'd8ef5866ae2203ae1a311d9ffa08a3c77d15ed7158e160f7d08bdeeea1403c0a', '26e339406701cc11ac55ea29bc8d7f0056258cb74bef79c7eaa0342f23c5453a', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.10, 0.1622, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(295, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:54:59', 4.00, 86.80, 'CLOSED', '26e339406701cc11ac55ea29bc8d7f0056258cb74bef79c7eaa0342f23c5453a', '75d40b0b58c81e8c20f9ea2c48fcb8a1c171a9fd9797ba07a7d4c0c285695c2a', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(296, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:55:35', 4.00, 86.80, 'CLOSED', '75d40b0b58c81e8c20f9ea2c48fcb8a1c171a9fd9797ba07a7d4c0c285695c2a', 'b21fe591e8ae9cb4834d85fab62c6f23ee8cdbcb2e9d595d16c518ef4a2b379b', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(297, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:56:12', 4.00, 86.80, 'CLOSED', 'b21fe591e8ae9cb4834d85fab62c6f23ee8cdbcb2e9d595d16c518ef4a2b379b', 'e722db0b46d1a549d970f0e33b88316a48ee2aa69278d5977c51979e95fbcf7b', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(298, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:56:49', 4.00, 86.70, 'CLOSED', 'e722db0b46d1a549d970f0e33b88316a48ee2aa69278d5977c51979e95fbcf7b', 'ba456671057649f61b727d43a4062dbcc8f42a17c1f4909b411a4a0a2104dd44', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(299, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:57:26', 4.10, 86.70, 'CLOSED', 'ba456671057649f61b727d43a4062dbcc8f42a17c1f4909b411a4a0a2104dd44', 'd694ac429bbe57ddc13ca800bd418c7b10d451a869ec6880c446b11f3cb22ed3', 2.59, 0.286, 'ROLLING_LIVE', 5.28, 'ANOMALY', 0.10, 0.1622, 0.00, 'NORMAL', 125.6, 'EARLY_WARNING'),
+(300, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:58:03', 4.00, 86.70, 'CLOSED', 'd694ac429bbe57ddc13ca800bd418c7b10d451a869ec6880c446b11f3cb22ed3', '65fb5c5e1ba47602be3f48bef18dcdb7cfb6e322464bdb2e3a44274cd17fa91c', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', -0.10, -0.1622, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(301, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:58:39', 4.00, 86.60, 'CLOSED', '65fb5c5e1ba47602be3f48bef18dcdb7cfb6e322464bdb2e3a44274cd17fa91c', 'db199c43f3e8fd4a28cf9cdf122f0c5b474c1f3781ae952051bbeafe1c386254', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(302, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 20:59:17', 4.00, 86.50, 'CLOSED', 'db199c43f3e8fd4a28cf9cdf122f0c5b474c1f3781ae952051bbeafe1c386254', 'b61ceea7a1aac630717a0474cb03c680a1d4c44688fa8d75aad5f8bb44768bfe', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(303, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 20:59:54', 4.10, 86.50, 'CLOSED', 'b61ceea7a1aac630717a0474cb03c680a1d4c44688fa8d75aad5f8bb44768bfe', 'b40608788876dfc90c45d4c6d3e32850c47bbd9ae7f123ad5f687543ac719441', 2.59, 0.286, 'ROLLING_LIVE', 5.28, 'ANOMALY', 0.10, 0.1622, 0.00, 'NORMAL', 125.6, 'EARLY_WARNING'),
+(304, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:00:31', 4.00, 86.50, 'CLOSED', 'b40608788876dfc90c45d4c6d3e32850c47bbd9ae7f123ad5f687543ac719441', '6ec76bfc43d2b66be129845fe2982438d75c4c1ddb6bbc2182c9ec9723c4687d', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', -0.10, -0.1622, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(305, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:01:08', 4.00, 86.50, 'CLOSED', '6ec76bfc43d2b66be129845fe2982438d75c4c1ddb6bbc2182c9ec9723c4687d', '135c0db48fb02de2130a417cb92f40f9d9fff320391183da284eeac03f233634', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(306, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:01:44', 4.00, 86.40, 'CLOSED', '135c0db48fb02de2130a417cb92f40f9d9fff320391183da284eeac03f233634', '491de7ab313fa22e25f9c7fff1d186e4e9b19605b9fffe45e011652f5ddd08b0', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(307, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:02:21', 4.00, 86.50, 'CLOSED', '491de7ab313fa22e25f9c7fff1d186e4e9b19605b9fffe45e011652f5ddd08b0', 'dc367f3df4ed9532856b4278029e5c7a532ffcfe4e6a44a00d3042bc2d8532d6', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(308, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:02:57', 4.00, 86.40, 'CLOSED', 'dc367f3df4ed9532856b4278029e5c7a532ffcfe4e6a44a00d3042bc2d8532d6', '5af924baa017d85052c918b55b53e3d93e129e7980d4199e019d2785c2b3d614', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(309, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:03:34', 4.00, 86.40, 'CLOSED', '5af924baa017d85052c918b55b53e3d93e129e7980d4199e019d2785c2b3d614', '909a0e3ae39978ee6b06404616c73226d5b1541140957adbb29edd9de9934c7d', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(310, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:04:12', 3.90, 86.50, 'CLOSED', '909a0e3ae39978ee6b06404616c73226d5b1541140957adbb29edd9de9934c7d', '14269b7b1d74a373cd09d4897cafc738ad14aabb3dc79db87225201fff12730f', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', -0.10, -0.1579, 0.10, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(311, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:04:49', 4.00, 86.50, 'CLOSED', '14269b7b1d74a373cd09d4897cafc738ad14aabb3dc79db87225201fff12730f', '882c04dbece7459a386ce0d8367bcc3e7a80d66829b3e3e3ffa7c55fce7c4028', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.10, 0.1622, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(312, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:05:25', 4.00, 86.50, 'CLOSED', '882c04dbece7459a386ce0d8367bcc3e7a80d66829b3e3e3ffa7c55fce7c4028', 'd13a1fa5390e8b67326f77d4bcede50845c05a5e700e406943f7fd8768c2a509', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(313, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:06:02', 3.90, 86.50, 'CLOSED', 'd13a1fa5390e8b67326f77d4bcede50845c05a5e700e406943f7fd8768c2a509', 'bbabfe570ac3f4946638827bb3c37b591a1da8359e8fed9017eece0a32308188', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', -0.10, -0.1622, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(314, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:06:38', 4.00, 86.60, 'CLOSED', 'bbabfe570ac3f4946638827bb3c37b591a1da8359e8fed9017eece0a32308188', 'f4a9ffddfd92b41f9e9237f3c7d3bff533ce7001296b0d04f027981465dd4376', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.10, 0.1667, 0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(315, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:07:14', 3.90, 86.50, 'CLOSED', 'f4a9ffddfd92b41f9e9237f3c7d3bff533ce7001296b0d04f027981465dd4376', '291bfeb81d9067c1a643cdf12f4c8cb4416ea431d07c9a5aa3dfca2b28f9e69c', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', -0.10, -0.1667, -0.10, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(316, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:07:50', 4.00, 86.60, 'CLOSED', '291bfeb81d9067c1a643cdf12f4c8cb4416ea431d07c9a5aa3dfca2b28f9e69c', 'e1461b58c88ca8f19fa15b2300f0a3f9ef1d1f8b343c9de8afb0dfbc137976f3', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.10, 0.1667, 0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(317, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:08:27', 3.90, 86.60, 'CLOSED', 'e1461b58c88ca8f19fa15b2300f0a3f9ef1d1f8b343c9de8afb0dfbc137976f3', '0dd1f4dfc1311249d69a253844b870b712b32da9659a63fec86aed798d203be1', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', -0.10, -0.1622, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(318, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:09:03', 3.90, 86.60, 'CLOSED', '0dd1f4dfc1311249d69a253844b870b712b32da9659a63fec86aed798d203be1', '5b9c6a63015bf577cf5bfd1d99f459f7381e683b306099f63785ce052055b0c2', 2.59, 0.286, 'ROLLING_LIVE', 4.58, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 129.1, 'EARLY_WARNING'),
+(319, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:09:39', 4.00, 86.60, 'CLOSED', '5b9c6a63015bf577cf5bfd1d99f459f7381e683b306099f63785ce052055b0c2', '13311dda4109821e5207cccd117701823ba478889af2206bdaff7963a83b689e', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.10, 0.1667, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(320, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:10:16', 4.00, 86.50, 'CLOSED', '13311dda4109821e5207cccd117701823ba478889af2206bdaff7963a83b689e', '762370bf4aa9f3c65f00dd5e2d49b7447d6abab1cb90850e5a095ba14c2618dc', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(321, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:10:53', 4.00, 86.50, 'CLOSED', '762370bf4aa9f3c65f00dd5e2d49b7447d6abab1cb90850e5a095ba14c2618dc', '4fd5243208ea6fe2cb7d3dc555dae876bc478e7aff82912d51d1a77cffeea098', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(322, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:11:29', 4.00, 86.50, 'CLOSED', '4fd5243208ea6fe2cb7d3dc555dae876bc478e7aff82912d51d1a77cffeea098', '772a75ebe41b164e68220f71ce242dc36c9ca2b1dfc117198b8d8d57646b183e', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(323, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 21:12:05', 4.10, 86.50, 'CLOSED', '772a75ebe41b164e68220f71ce242dc36c9ca2b1dfc117198b8d8d57646b183e', '0ad6eb223ac61b3dbd61d66f0719fe0ad224e32a587646918b9d0a9f462b16fe', 2.59, 0.286, 'ROLLING_LIVE', 5.28, 'ANOMALY', 0.10, 0.1667, 0.00, 'NORMAL', 125.6, 'EARLY_WARNING'),
+(324, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 21:12:42', 4.10, 86.40, 'CLOSED', '0ad6eb223ac61b3dbd61d66f0719fe0ad224e32a587646918b9d0a9f462b16fe', 'd569add437e57f6dd09ae18dfbcb1d85bda85830e687b3a01977f4abc3083418', 2.59, 0.286, 'ROLLING_LIVE', 5.28, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 125.6, 'EARLY_WARNING'),
+(325, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 21:13:19', 4.10, 86.40, 'CLOSED', 'd569add437e57f6dd09ae18dfbcb1d85bda85830e687b3a01977f4abc3083418', 'd79fce90ef7e15b554791f9fa0da2527a6cb279d03a131e1f5898b6131848a82', 2.59, 0.286, 'ROLLING_LIVE', 5.28, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 125.6, 'EARLY_WARNING'),
+(326, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:13:55', 4.00, 86.40, 'CLOSED', 'd79fce90ef7e15b554791f9fa0da2527a6cb279d03a131e1f5898b6131848a82', 'f8731371435b040255007a64c81545ec9549b1ae53b2211818d5ef28184f9850', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', -0.10, -0.1667, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(327, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 21:14:31', 4.10, 86.30, 'CLOSED', 'f8731371435b040255007a64c81545ec9549b1ae53b2211818d5ef28184f9850', '12e1abd167650ffc4c3d18720eb7a40c9b26262576f2feff01f17612344b5f19', 2.59, 0.286, 'ROLLING_LIVE', 5.28, 'ANOMALY', 0.10, 0.1667, -0.10, 'NORMAL', 125.6, 'EARLY_WARNING'),
+(328, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 21:15:08', 4.10, 86.30, 'CLOSED', '12e1abd167650ffc4c3d18720eb7a40c9b26262576f2feff01f17612344b5f19', '4193e5ba57dc2409e5a0bc3ddf8025c8961af7802a82b568177627c3a29e399c', 2.59, 0.286, 'ROLLING_LIVE', 5.28, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 125.6, 'EARLY_WARNING'),
+(329, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-02', 'M5STICK-S3-01', '2026-12-29 21:15:45', 4.10, 86.30, 'CLOSED', '4193e5ba57dc2409e5a0bc3ddf8025c8961af7802a82b568177627c3a29e399c', '5794c257941159cec6c92c60eb6896596c62050f5ff164f969373e76a97e69a5', 2.59, 0.286, 'ROLLING_LIVE', 5.28, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 125.6, 'EARLY_WARNING'),
+(330, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:16:21', 4.00, 86.20, 'CLOSED', '5794c257941159cec6c92c60eb6896596c62050f5ff164f969373e76a97e69a5', '7190bf55a405fc968c8a58bec2df9230c2cdfb83ea7df3479cc61625c2061ebc', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', -0.10, -0.1667, -0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(331, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:16:58', 4.00, 86.20, 'CLOSED', '7190bf55a405fc968c8a58bec2df9230c2cdfb83ea7df3479cc61625c2061ebc', '030420494fdaf1bddcacf5e556d3810fd2ebaab07817d9a824369a3fde03bb35', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(332, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:17:34', 4.00, 86.30, 'CLOSED', '030420494fdaf1bddcacf5e556d3810fd2ebaab07817d9a824369a3fde03bb35', '69d4bc3fb28252d78cd49b1bcd791c473f6b5b75641561b06a0770f419bd62d0', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(333, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:18:11', 4.00, 86.20, 'CLOSED', '69d4bc3fb28252d78cd49b1bcd791c473f6b5b75641561b06a0770f419bd62d0', 'de2e130835565a4216102ef4c73a27e7535226f15ab646ecc3f3e9ae975909bf', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, -0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(334, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:18:47', 4.00, 86.30, 'CLOSED', 'de2e130835565a4216102ef4c73a27e7535226f15ab646ecc3f3e9ae975909bf', '60f8445cc23a65f97b98828d27e58d20f0cc0569d712d9d2c6d7b812b241aa7d', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.10, 'NORMAL', 127.3, 'EARLY_WARNING'),
+(335, 'SHP-004', 'STG-02', 'FLT-04', 'RUL-01', 'M5STICK-S3-01', '2026-12-29 21:19:24', 4.00, 86.30, 'CLOSED', '60f8445cc23a65f97b98828d27e58d20f0cc0569d712d9d2c6d7b812b241aa7d', '96caf38579e1127b691effe4fa4ba62346d4dacca829af06f37b25c2bdd51e61', 2.59, 0.286, 'ROLLING_LIVE', 4.93, 'ANOMALY', 0.00, 0.0000, 0.00, 'NORMAL', 127.3, 'EARLY_WARNING');
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `cold_chain_logs`
+--
+ALTER TABLE `cold_chain_logs`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `dim_fleet`
+--
+ALTER TABLE `dim_fleet`
+  ADD PRIMARY KEY (`fleet_id`);
+
+--
+-- Indexes for table `dim_haccp_rule`
+--
+ALTER TABLE `dim_haccp_rule`
+  ADD PRIMARY KEY (`rule_id`);
+
+--
+-- Indexes for table `dim_personnel`
+--
+ALTER TABLE `dim_personnel`
+  ADD PRIMARY KEY (`staff_id`);
+
+--
+-- Indexes for table `dim_shipment`
+--
+ALTER TABLE `dim_shipment`
+  ADD PRIMARY KEY (`shipment_id`),
+  ADD KEY `fleet_id` (`fleet_id`);
+
+--
+-- Indexes for table `dim_stage_baseline`
+--
+ALTER TABLE `dim_stage_baseline`
+  ADD PRIMARY KEY (`stage_id`);
+
+--
+-- Indexes for table `dim_supply_stage`
+--
+ALTER TABLE `dim_supply_stage`
+  ADD PRIMARY KEY (`stage_id`);
+
+--
+-- Indexes for table `fact_chain_telemetry`
+--
+ALTER TABLE `fact_chain_telemetry`
+  ADD PRIMARY KEY (`block_id`),
+  ADD KEY `shipment_id` (`shipment_id`),
+  ADD KEY `stage_id` (`stage_id`),
+  ADD KEY `fleet_id` (`fleet_id`),
+  ADD KEY `rule_id` (`rule_id`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `cold_chain_logs`
+--
+ALTER TABLE `cold_chain_logs`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `fact_chain_telemetry`
+--
+ALTER TABLE `fact_chain_telemetry`
+  MODIFY `block_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=336;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `dim_shipment`
+--
+ALTER TABLE `dim_shipment`
+  ADD CONSTRAINT `dim_shipment_ibfk_1` FOREIGN KEY (`fleet_id`) REFERENCES `dim_fleet` (`fleet_id`);
+
+--
+-- Constraints for table `fact_chain_telemetry`
+--
+ALTER TABLE `fact_chain_telemetry`
+  ADD CONSTRAINT `fact_chain_telemetry_ibfk_1` FOREIGN KEY (`shipment_id`) REFERENCES `dim_shipment` (`shipment_id`),
+  ADD CONSTRAINT `fact_chain_telemetry_ibfk_2` FOREIGN KEY (`stage_id`) REFERENCES `dim_supply_stage` (`stage_id`),
+  ADD CONSTRAINT `fact_chain_telemetry_ibfk_3` FOREIGN KEY (`fleet_id`) REFERENCES `dim_fleet` (`fleet_id`),
+  ADD CONSTRAINT `fact_chain_telemetry_ibfk_4` FOREIGN KEY (`rule_id`) REFERENCES `dim_haccp_rule` (`rule_id`);
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
